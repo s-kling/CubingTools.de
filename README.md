@@ -183,6 +183,26 @@ npm install
 
 The script supports production (`8000`), beta (`8001`), or both.
 
+### Linux startup with Screen
+
+To run production and beta in separate detached Screen sessions:
+
+```bash
+./bin/start-linux.sh
+```
+
+The sessions are named `cubingtools-prod` and `cubingtools-beta`. Use
+`./bin/start-linux.sh status` to check them, `./bin/start-linux.sh restart` to
+restart both, or `./bin/start-linux.sh stop` to stop both. Install GNU Screen
+and Node.js first.
+
+To start both sessions automatically after a reboot, add this line with
+`crontab -e`, replacing the path with the absolute repository path:
+
+```cron
+@reboot /path/to/cubingtools.de/bin/start-linux.sh
+```
+
 ### NPM scripts
 
 ```bash

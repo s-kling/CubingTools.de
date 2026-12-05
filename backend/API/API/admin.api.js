@@ -540,12 +540,22 @@ export default class AdminSessionApi {
     // Reply to a contact message on behalf of the current admin/operator user.
     async handleReplyMessage(req, res) {
         const id = String(req?.params?.id || '').trim();
-        const replyText = typeof req.body?.replyText === 'string' ? req.body.replyText : '';
-        const email = typeof req.body?.email === 'string' ? req.body.email : '';
-        const subject = typeof req.body?.subject === 'string' ? req.body.subject : '';
+        const replyText = typeof req.body?.replyText === 'string' ? req.body.replyText.trim() : '';
+        const email = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
+        const subject = typeof req.body?.subject === 'string' ? req.body.subject.trim() : '';
 
         if (!id) {
             return res.status(400).json({ error: 'Message id required' });
+        }
+        if (
+            !replyText.trim() ||
+            replyText.length > 10_000 ||
+            !subject.trim() ||
+            subject.length > 200 ||
+            /[\r\n]/.test(subject) ||
+            !isValidEmail(email)
+        ) {
+            return res.status(400).json({ error: 'A valid recipient, subject, and message are required.' });
         }
 
         const { username, role, name } = req.adminUser;
@@ -553,10 +563,6 @@ export default class AdminSessionApi {
         const sender = users.find((user) => user.username === username);
         const senderDisplayRole = this.resolveDisplayRole(sender, role);
         const senderName = this.resolveDisplayName(sender, name || username);
-
-        if (role === 'tester' && (!replyText || !replyText.trim())) {
-            return res.status(400).json({ error: 'Reply text required' });
-        }
 
         const messages = await this.contactApi.getMessages();
         const message = messages.find((m) => m.id === id);
@@ -582,13 +588,55 @@ export default class AdminSessionApi {
             return res.status(500).json({ error: 'Failed to send reply email' });
         }
 
-        await this.contactApi.addReplyToMessage(id, {
-            username,
-            name: senderName,
-            role,
-            displayRole: senderDisplayRole,
-            message: replyText,
+        let replyRecorded = false;
+        try {
+            replyRecorded = await this.contactApi.addReplyToMessage(id, {
+                username,
+                name: senderName,
+                role,
+                displayRole: senderDisplayRole,
+                message: replyText,
+            });
+        } catch (error) {
+            console.error('[admin] reply sent but failed to record message:', error);
+        }
+
+        return res.json({ success: true, replyRecorded });
+    }
+
+    async handleSendAdminEmail(req, res) {
+        const email = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
+        const subject = typeof req.body?.subject === 'string' ? req.body.subject.trim() : '';
+        const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
+
+        if (
+            !isValidEmail(email) ||
+            !subject ||
+            subject.length > 200 ||
+            /[\r\n]/.test(subject) ||
+            !message ||
+            message.length > 10_000
+        ) {
+            return res.status(400).json({
+                error: 'Provide one valid recipient, a subject (max 200 characters), and a message (max 10,000 characters).',
+            });
+        }
+
+        const { username, role, name } = req.adminUser;
+        const senderName = this.resolveDisplayName(req.adminUser, name || username);
+        const senderDisplayRole = this.resolveDisplayRole(req.adminUser, role);
+        const sent = await this.contactApi.sendAdminEmail({
+            email,
+            subject,
+            message,
+            senderUsername: username,
+            senderName,
+            senderDisplayRole,
         });
+
+        if (!sent) {
+            return res.status(500).json({ error: 'Failed to send email. Please try again later.' });
+        }
 
         return res.json({ success: true });
     }
@@ -798,4 +846,12 @@ export default class AdminSessionApi {
         await this._saveTaskCompletion(taskId, completions[taskId]);
         return res.json({ success: true });
     }
+}
+
+function isValidEmail(email) {
+    return (
+        typeof email === 'string' &&
+        email.length <= 254 &&
+        /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)
+    );
 }

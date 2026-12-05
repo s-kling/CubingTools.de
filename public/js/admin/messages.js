@@ -11,6 +11,7 @@ const state = {
     bans: { emails: [], ips: [] },
     selectedBan: null,
     selectedIds: new Set(),
+    expandedReplyId: null,
     filters: {
         query: '',
         category: 'all',
@@ -98,6 +99,7 @@ function createDashboardSkeleton() {
 
                 <div class="actions-row">
                     <button id="messages-refresh" type="button">Refresh</button>
+                    ${state.role === 'admin' ? '<button id="messages-compose" type="button">Compose email</button>' : ''}
                     ${state.role === 'admin' ? '<button id="messages-delete-selected" type="button">Delete selected</button>' : ''}
                     <button id="messages-ban-email-selected" type="button">Ban selected emails</button>
                     <button id="messages-ban-ip-selected" type="button">Ban selected IP hashes</button>
@@ -200,6 +202,10 @@ function bindDashboardEvents() {
         await loadMessages();
     });
 
+    document.getElementById('messages-compose')?.addEventListener('click', () => {
+        renderEmailModal();
+    });
+
     document.getElementById('messages-clear-selection')?.addEventListener('click', () => {
         state.selectedIds.clear();
         renderDashboard();
@@ -245,7 +251,7 @@ function bindDashboardEvents() {
     });
 }
 
-async function loadMessages() {
+async function loadMessages(showStatus = true) {
     const loadingEl = document.getElementById('messages-loading');
     const messagesReport = document.getElementById('messages-report');
 
@@ -256,7 +262,7 @@ async function loadMessages() {
 
         if (response.status === 401) {
             redirectToLogin();
-            return;
+            return false;
         }
 
         if (!response.ok) throw new Error('Failed');
@@ -270,12 +276,16 @@ async function loadMessages() {
         loadingEl.style.display = 'none';
         messagesReport.style.display = 'block';
         renderDashboard();
-        setStatus(
-            `Loaded ${state.messages.length} message(s) and ${getAppealRows().length} appeal row(s).`,
-            'is-success',
-        );
+        if (showStatus) {
+            setStatus(
+                `Loaded ${state.messages.length} message(s) and ${getAppealRows().length} appeal row(s).`,
+                'is-success',
+            );
+        }
+        return true;
     } catch {
-        loadingEl.textContent = 'Failed to load messages data.';
+        if (showStatus) setStatus('Failed to load messages data.', 'is-error');
+        return false;
     }
 }
 
@@ -590,6 +600,7 @@ function renderTable() {
         tbody.appendChild(row);
 
         if (Array.isArray(message.replies) && message.replies.length > 0) {
+            const shouldExpandReplies = state.expandedReplyId === message.id;
             const threadToggle = document.createElement('tr');
             threadToggle.className = 'message-thread-toggle-row';
             const toggleCell = document.createElement('td');
@@ -599,8 +610,8 @@ function renderTable() {
             const toggleButton = document.createElement('button');
             toggleButton.type = 'button';
             toggleButton.className = 'message-thread-toggle';
-            toggleButton.textContent = `Show replies (${message.replies.length})`;
-            toggleButton.setAttribute('aria-expanded', 'false');
+            toggleButton.textContent = `${shouldExpandReplies ? 'Hide' : 'Show'} replies (${message.replies.length})`;
+            toggleButton.setAttribute('aria-expanded', String(shouldExpandReplies));
             toggleButton.addEventListener('click', () => {
                 const toggleRow = toggleButton.closest('.message-thread-toggle-row');
                 const target = toggleRow?.nextElementSibling;
@@ -624,7 +635,7 @@ function renderTable() {
 
             const threadRow = document.createElement('tr');
             threadRow.className = 'message-reply-thread';
-            threadRow.style.display = 'none';
+            threadRow.style.display = shouldExpandReplies ? 'table-row' : 'none';
             const replyCell = document.createElement('td');
             replyCell.colSpan = 12;
             replyCell.className = 'message-reply-thread-cell';
@@ -973,7 +984,9 @@ function createActionCell(message) {
     if (canReply) {
         const emailBtn = document.createElement('button');
         emailBtn.type = 'button';
-        emailBtn.textContent = 'Send email';
+        emailBtn.textContent = 'Reply by email';
+        emailBtn.disabled = !message.email;
+        if (!message.email) emailBtn.title = 'This message has no sender email address.';
         emailBtn.addEventListener('click', async () => {
             await sendEmailToContact(message);
         });
@@ -1031,19 +1044,33 @@ async function submitReply(messageId, subject, replyText, email) {
 
         if (response.status === 401) {
             redirectToLogin();
-            return;
+            return false;
         }
 
         if (!response.ok) {
             const data = await response.json().catch(() => null);
             const messageText = (data && data.error) || 'Failed to send the reply.';
             setStatus(messageText, 'is-error');
-            return;
+            return false;
         }
 
-        setStatus('Reply sent successfully.', 'is-success');
+        const result = await response.json().catch(() => ({}));
+        if (result.replyRecorded !== false) state.expandedReplyId = messageId;
+        const refreshed = await loadMessages(false);
+        if (result.replyRecorded === false) {
+            setStatus('Reply email sent, but it could not be recorded in the thread. Do not resend.', 'is-error');
+        } else {
+            setStatus(
+                refreshed
+                    ? 'Reply sent successfully.'
+                    : 'Reply sent, but the message thread could not be refreshed.',
+                refreshed ? 'is-success' : 'is-error',
+            );
+        }
+        return true;
     } catch {
         setStatus('Failed to send the reply.', 'is-error');
+        return false;
     }
 }
 
@@ -1051,7 +1078,38 @@ async function sendEmailToContact(message) {
     renderEmailModal(message);
 }
 
-function renderEmailModal(message) {
+async function submitAdminEmail(email, subject, message) {
+    try {
+        const response = await fetch('/api/admin/messages/send', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${state.token}`,
+            },
+            body: JSON.stringify({ email, subject, message }),
+        });
+
+        if (response.status === 401) {
+            redirectToLogin();
+            return false;
+        }
+
+        if (!response.ok) {
+            const data = await response.json().catch(() => null);
+            setStatus((data && data.error) || 'Failed to send the email.', 'is-error');
+            return false;
+        }
+
+        setStatus('Email sent successfully.', 'is-success');
+        return true;
+    } catch {
+        setStatus('Failed to send the email.', 'is-error');
+        return false;
+    }
+}
+
+function renderEmailModal(message = null) {
+    const isReply = Boolean(message?.id);
     const existingModal = document.getElementById('messages-email-modal');
     if (existingModal) {
         existingModal.remove();
@@ -1066,25 +1124,23 @@ function renderEmailModal(message) {
         <div class="email-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="email-modal-title">
             <div class="email-modal__header">
                 <div>
-                    <h2 class="email-modal__title" id="email-modal-title">Send Email to ${escapeHtml(
-                        String(message.name || 'sender'),
-                    )}</h2>
+                    <h2 class="email-modal__title" id="email-modal-title">${isReply ? `Reply to ${escapeHtml(String(message.name || 'sender'))}` : 'Compose email'}</h2>
                     <p class="email-modal__subtitle">${escapeHtml(
-                        String(message.email || 'No email provided'),
+                        isReply ? String(message.email || 'Enter a recipient email') : 'Send to one recipient',
                     )}</p>
                 </div>
                 <button class="email-modal__close" type="button" aria-label="Close email dialog">×</button>
             </div>
             <div class="email-modal__body">
                 <div class="email-modal__field">
-                    <label class="email-modal__label" for="email-modal-adressee">Adressee</label>
-                    <input id="email-modal-adressee" class="email-modal__input" type="email" placeholder="Email adressee" value="${escapeHtml(String(message.email || 'No email provided'))}" required />
+                    <label class="email-modal__label" for="email-modal-adressee">Recipient email</label>
+                    <input id="email-modal-adressee" class="email-modal__input" type="email" placeholder="name@example.com" value="${escapeHtml(String(message?.email || ''))}" maxlength="254" required />
                     <label class="email-modal__label" for="email-modal-subject">Subject</label>
-                    <input id="email-modal-subject" class="email-modal__input" type="text" placeholder="Email subject" value="Re: Your message to CubingTools.de" required />
+                    <input id="email-modal-subject" class="email-modal__input" type="text" placeholder="Email subject" value="${isReply ? 'Re: Your message to CubingTools.de' : ''}" maxlength="200" required />
                 </div>
                 <div class="email-modal__field">
                     <label class="email-modal__label" for="email-modal-body">Message</label>
-                    <textarea id="email-modal-body" class="email-modal__textarea" placeholder="Write your email message here..."></textarea>
+                    <textarea id="email-modal-body" class="email-modal__textarea" placeholder="Write your email message here..." maxlength="10000" required></textarea>
                 </div>
             </div>
             <div class="email-modal__footer">
@@ -1102,25 +1158,45 @@ function renderEmailModal(message) {
     backdrop.querySelector('.email-modal__backdrop')?.addEventListener('click', close);
 
     backdrop.querySelector('#email-modal-send')?.addEventListener('click', async () => {
+        const emailInput = backdrop.querySelector('#email-modal-adressee');
         const subjectInput = backdrop.querySelector('#email-modal-subject');
         const bodyTextarea = backdrop.querySelector('#email-modal-body');
+        const email = emailInput ? emailInput.value.trim() : '';
         const subject = subjectInput ? subjectInput.value.trim() : '';
         const body = bodyTextarea ? bodyTextarea.value.trim() : '';
 
+        if (!email || !emailInput?.checkValidity()) {
+            setStatus('Enter a valid recipient email address.', 'is-error');
+            emailInput?.focus();
+            return;
+        }
+
         if (!subject) {
             setStatus('Email subject is required.', 'is-error');
+            subjectInput?.focus();
             return;
         }
 
         if (!body) {
             setStatus('Email message cannot be empty.', 'is-error');
+            bodyTextarea?.focus();
             return;
         }
 
-        const emailOfAdressee = document.getElementById('email-modal-adressee').value.trim();
-
-        await submitReply(message.id, subject, body, emailOfAdressee);
-        close();
+        const sendButton = backdrop.querySelector('#email-modal-send');
+        if (sendButton) {
+            sendButton.disabled = true;
+            sendButton.textContent = 'Sending…';
+        }
+        const sent = isReply
+            ? await submitReply(message.id, subject, body, email)
+            : await submitAdminEmail(email, subject, body);
+        if (sent) {
+            close();
+        } else if (sendButton) {
+            sendButton.disabled = false;
+            sendButton.textContent = 'Send email';
+        }
     });
 }
 

@@ -5,7 +5,30 @@
 }
 
 .status-dashboard > * {
-    overflow-x: scroll;
+    overflow-x: auto;
+}
+
+.admin-page-alert p {
+    margin: 0 0 var(--space-xs);
+}
+
+.admin-page-alert p:last-of-type {
+    margin-bottom: 0;
+}
+
+.status-alert-action {
+    margin-top: var(--space-xs);
+    padding: 5px 10px;
+    border: 1px solid currentColor;
+    border-radius: var(--main-radius);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.status-alert-action:disabled {
+    cursor: wait;
+    opacity: 0.7;
 }
 
 .card {
@@ -108,8 +131,7 @@
 .status-stats {
     display: grid;
     gap: var(--space-sm);
-    grid-template-columns: repeat(5, minmax(170px, 1fr));
-    overflow-y: scroll;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
     padding-bottom: 5px;
 }
 
@@ -188,6 +210,92 @@
     display: grid;
     gap: var(--space-sm);
     grid-template-columns: repeat(2, minmax(280px, 1fr));
+}
+
+.status-insights-grid > article {
+    min-width: 0;
+}
+
+.status-insights-grid h3 {
+    margin: 0 0 var(--space-sm);
+    font-size: 0.95rem;
+}
+
+.status-insight-summary,
+.status-muted {
+    color: var(--secondary-text);
+    font-size: 0.8rem;
+}
+
+.status-traffic-chart {
+    display: flex;
+    align-items: stretch;
+    gap: 3px;
+    height: 150px;
+    padding-top: var(--space-xs);
+    border-bottom: 1px solid var(--card-border);
+}
+
+.status-traffic-column {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-width: 0;
+}
+
+.status-traffic-bar {
+    display: block;
+    width: 100%;
+    min-height: 2px;
+    margin-top: auto;
+    border-radius: 3px 3px 0 0;
+    background: var(--button-background);
+    opacity: 0.8;
+}
+
+.status-traffic-label {
+    display: none;
+    overflow: visible;
+    padding-top: 4px;
+    color: var(--secondary-text);
+    font-size: 0.62rem;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.status-traffic-column:nth-child(6n + 1) .status-traffic-label,
+.status-traffic-column:last-child .status-traffic-label {
+    display: block;
+}
+
+.status-runtime-details {
+    display: grid;
+    grid-template-columns: minmax(100px, 1fr) auto;
+    gap: 8px var(--space-sm);
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+.status-runtime-details dt {
+    color: var(--secondary-text);
+}
+
+.status-runtime-details dd {
+    margin: 0;
+    color: var(--main-text);
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.status-insight-table {
+    min-width: 420px;
+    font-size: 0.82rem;
+}
+
+.status-insight-table th,
+.status-insight-table td {
+    padding: 8px 6px;
 }
 
 .status-list {

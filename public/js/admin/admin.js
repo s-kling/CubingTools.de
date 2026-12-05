@@ -178,7 +178,7 @@ function showDashboard(role, username, color) {
         <div class="admin-cards">
             <a href="/admin/status" class="admin-card">
                 <h3>Server Status</h3>
-                <p>Uptime, memory usage, and log statistics.</p>
+                <p>Backend health, request trends, latency, errors, and searchable logs.</p>
             </a>
             ${messagesCard}
             <a href="/admin/dev-todo" class="admin-card">

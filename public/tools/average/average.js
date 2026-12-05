@@ -4433,7 +4433,7 @@ function calculateCompStats() {
                     const prob = getCompTftProbability(tft);
                     if (prob !== null) {
                         const probDiv = document.createElement('div');
-                        probDiv.className = 'stat-prob';
+                        probDiv.className = 'stat-prob stat-probability';
                         probDiv.textContent = `${prob}%`;
                         tftEl.appendChild(probDiv);
                     }

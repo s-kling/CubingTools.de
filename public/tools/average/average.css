@@ -2702,8 +2702,8 @@ main.zen-mode .timer-display {
     opacity: 1;
 }
 
-.stats-box .stat-prob::after,
-.comp-stats-section .stat-prob::after {
+.stats-box .stat-probability::after,
+.comp-stats-section .stat-probability::after {
     content: " chance of";
 }
 

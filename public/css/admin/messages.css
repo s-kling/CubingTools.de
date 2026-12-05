@@ -211,6 +211,11 @@
     transform: translateY(-1px);
 }
 
+.row-actions button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
 .messages-table td.ip-cell {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     white-space: nowrap;
@@ -522,6 +527,12 @@
 .email-modal__button:hover {
     filter: brightness(1.08);
     transform: translateY(-1px);
+}
+
+.email-modal__button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+    transform: none;
 }
 
 .email-modal__button--primary {

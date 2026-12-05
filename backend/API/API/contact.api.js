@@ -10,6 +10,15 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+function escapeEmailHtml(value) {
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 /** The CAPTCHA provider answered and the answer was "no" (as opposed to being unreachable or unconfigured). */
 export class RecaptchaRejected extends Error {}
 
@@ -821,6 +830,49 @@ export default class ContactApi {
         }
     }
 
+    createAdminMailTransporter() {
+        return nodemailer.createTransport({
+            host: process.env.EMAIL_HOST,
+            port: 587,
+            secure: false,
+            auth: {
+                user: process.env.EMAIL_USER,
+                pass: process.env.EMAIL_PASSWORD,
+            },
+        });
+    }
+
+    // Send a one-off email to one recipient on behalf of an admin.
+    async sendAdminEmail({ email, subject, message, senderUsername, senderName, senderDisplayRole }) {
+        const safeMessage = escapeEmailHtml(message).replace(/\r?\n/g, '<br>');
+        const safeSenderName = escapeEmailHtml(senderName || senderUsername || 'Admin');
+        const safeSenderRole = escapeEmailHtml(senderDisplayRole || 'Admin');
+        const safeSenderUsername = escapeEmailHtml(senderUsername || 'admin');
+        const text = `${String(message).trim()}\n\nBest regards,\n${String(senderName || senderUsername || 'Admin')}\n${String(senderDisplayRole || 'Admin')}\n${String(senderUsername || 'admin')}@cubingtools.de\n\nThis message was sent by CubingTools.de.`;
+        const html = `<!doctype html>
+<html lang="en"><body style="margin:0;padding:24px;background:#F3F4F6;color:#111827;font-family:Arial,sans-serif">
+<main style="max-width:640px;margin:auto;padding:28px;background:#fff;border:1px solid #E5E7EB;border-radius:12px">
+<p style="font-size:16px;line-height:1.7;white-space:pre-wrap">${safeMessage}</p>
+<p style="line-height:1.6">Best regards,<br><strong>${safeSenderName}</strong><br>${safeSenderRole}<br>${safeSenderUsername}@cubingtools.de</p>
+<p style="font-size:13px;color:#64748B">This message was sent by CubingTools.de.</p>
+</main></body></html>`;
+
+        try {
+    const info = await this.createAdminMailTransporter().sendMail({
+                from: `CubingTools.de <${process.env.EMAIL_USER}>`,
+                to: email,
+                subject,
+                text,
+                html,
+            });
+    if (!info.accepted?.length) throw new Error('SMTP server did not accept the recipient');
+            return true;
+        } catch (error) {
+            console.error('Failed to send admin email:', error);
+            return false;
+        }
+    }
+
     // Send a reply email to a contact sender on behalf of an admin/operator user.
     async sendReplyEmail({
         message,
@@ -838,13 +890,14 @@ export default class ContactApi {
 
         const escapeHtml = (str) =>
             String(str)
+                .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#39;');
 
         const safeName = escapeHtml(String(message.name || 'there').trim() || 'there');
-        const safeEmail = escapeHtml(String(email || message.email).trim());
+        const recipientEmail = String(email || message.email).trim();
         const safeTool = escapeHtml(String(message.tool || 'Other').trim());
         const safeOriginalMessage = escapeHtml(String(message.message || '').trim());
         const safeReplyText = escapeHtml(String(replyText || '').trim());
@@ -858,22 +911,11 @@ export default class ContactApi {
             String(senderDisplayRole || senderRole || '').trim() || 'Team member',
         );
 
-        const transporter = nodemailer.createTransport({
-            host: process.env.EMAIL_HOST,
-            port: 587,
-            secure: false,
-            auth: {
-                user: process.env.EMAIL_USER,
-                pass: process.env.EMAIL_PASSWORD,
-            },
-        });
-
         try {
             const templatePath = path.join(__dirname, '..', 'mail', 'reply.html');
             const htmlContent = fs
                 .readFileSync(templatePath, 'utf8')
                 .replace(/\$\{safeName\}/g, safeName)
-                .replace(/\$\{safeEmail\}/g, safeEmail)
                 .replace(/\$\{safeTool\}/g, safeTool)
                 .replace(/\$\{safeOriginalMessage\}/g, safeOriginalMessage)
                 .replace(/\$\{safeReplyText\}/g, safeReplyText.replace(/\n/g, '<br>'))
@@ -883,12 +925,13 @@ export default class ContactApi {
 
             const fromDisplay = `CubingTools.de (${safeSenderName} - ${safeSenderRole}) <${process.env.EMAIL_USER}>`;
 
-            await transporter.sendMail({
+            const info = await this.createAdminMailTransporter().sendMail({
                 from: fromDisplay,
-                to: safeEmail,
+                to: recipientEmail,
                 subject: subject,
                 html: htmlContent,
             });
+            if (!info.accepted?.length) throw new Error('SMTP server did not accept the recipient');
 
             return true;
         } catch (error) {

@@ -3,6 +3,7 @@ const SESSION_KEY = 'admin-token';
 const state = {
     token: null,
     data: null,
+    role: null,
     selectedExplorerEntry: null,
     filters: {
         query: '',
@@ -32,6 +33,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         const data = await verify.json();
         state.token = token;
+        state.role = data.role;
         initAdminNav(data.role, 'status', data.username, data.color);
         createDashboardSkeleton();
         bindDashboardEvents();
@@ -95,6 +97,39 @@ function createDashboardSkeleton() {
             <div id="status-alert" class="admin-page-alert" style="display:none" role="alert"></div>
 
             <section class="status-stats" id="status-stats"></section>
+
+            <section class="status-grid status-insights-grid">
+                <article class="card">
+                    <h3>Traffic · last 24 hours</h3>
+                    <p id="status-traffic-summary" class="status-insight-summary"></p>
+                    <div id="status-traffic-chart" class="status-traffic-chart" role="img" aria-label="Requests per hour over the last 24 hours"></div>
+                </article>
+                <article class="card">
+                    <h3>Backend runtime</h3>
+                    <dl id="status-runtime-details" class="status-runtime-details"></dl>
+                </article>
+            </section>
+
+            <section class="status-grid status-insights-grid">
+                <article class="card">
+                    <h3>Most-used endpoints</h3>
+                    <div class="status-table-wrap">
+                        <table class="status-table status-insight-table">
+                            <thead><tr><th>Endpoint</th><th>Requests</th><th>Avg. duration</th></tr></thead>
+                            <tbody id="status-top-endpoints"></tbody>
+                        </table>
+                    </div>
+                </article>
+                <article class="card">
+                    <h3>Recent errors <span class="status-muted">(404s excluded)</span></h3>
+                    <div class="status-table-wrap">
+                        <table class="status-table status-insight-table">
+                            <thead><tr><th>Time</th><th>Status</th><th>Request</th></tr></thead>
+                            <tbody id="status-recent-errors"></tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
 
             <section class="status-explorer card status-controls">
                 <h3>Log Explorer</h3>
@@ -323,19 +358,28 @@ async function renderStatus() {
     const data = state.data;
     const logs = data.logs || {};
     const uptime = parseFloat(data.uptime) || 0;
-    const formatedUptime = `${Math.floor(uptime / 86400)}d ${Math.floor((uptime % 86400) / 3600)}h ${Math.floor((uptime % 3600) / 60)}m ${Math.floor(uptime % 60)}s`;
+    const formattedUptime = `${Math.floor(uptime / 86400)}d ${Math.floor((uptime % 86400) / 3600)}h ${Math.floor((uptime % 3600) / 60)}m ${Math.floor(uptime % 60)}s`;
+    const memory = data.memory || {};
+    const latency = logs.latency || {};
 
     const statsEl = document.getElementById('status-stats');
 
     if (statsEl) {
         statsEl.innerHTML = `
-            <article class="stat card"><h3>Uptime</h3><p>${formatedUptime}</p></article>
-            <article class="stat card"><h3>Memory Usage</h3><p>${data.memoryUsage || 'N/A'}</p></article>
-            <article class="stat card"><h3>Log File Size</h3><p>${data.logFileSize || 'N/A'}</p></article>
-            <article class="stat card"><h3>Total Requests</h3><p>${logs.totalRequests ?? 'N/A'}</p></article>
-            <article class="stat card"><h3>Error Rate</h3><p>${logs.errorRate ?? 'N/A'}</p></article>
+            <article class="stat card"><h3>Process uptime</h3><p>${formattedUptime}</p></article>
+            <article class="stat card"><h3>Heap used</h3><p>${memory.heapUsedMb ?? data.memoryUsage ?? 'N/A'}${memory.heapUsedMb != null ? ' MB' : ''}</p></article>
+            <article class="stat card"><h3>Requests · 1 hour</h3><p>${formatCount(logs.requestsLastHour)}</p></article>
+            <article class="stat card"><h3>Requests · 24 hours</h3><p>${formatCount(logs.requestsLast24Hours)}</p></article>
+            <article class="stat card"><h3>95th percentile latency</h3><p>${formatDuration(latency.p95Ms)}</p></article>
+            <article class="stat card"><h3>Server error rate</h3><p>${logs.serverErrorRate ?? 'N/A'}</p></article>
+            <article class="stat card"><h3>Log file size</h3><p>${data.logFileSize || 'N/A'}</p></article>
         `;
     }
+
+    renderTrafficChart(logs.trafficByHour || [], logs.requestsLast24Hours || 0);
+    renderRuntimeDetails(data);
+    renderTopEndpoints(logs.endpoints || {}, logs.avgResponseTimeMs || {});
+    renderRecentErrors(data.logEntries || []);
 
     const alertEl = document.getElementById('status-alert');
     if (alertEl) {
@@ -352,48 +396,49 @@ async function renderStatus() {
 
         const errorRate = parseFloat(logs.errorRate) || 0;
         const issues = [];
-        if (errorRate > threshold) {
-            issues.push(
-                `<strong>High error rate:</strong> ${logs.errorRate} — exceeds the ${threshold}% alert threshold.`,
-            );
+        if (logs.error) {
+            issues.push(`Log analytics unavailable: ${logs.error}`);
         }
-        const memMb = parseFloat(data.memoryUsage) || 0;
+        if (errorRate > threshold) {
+            issues.push(`High error rate: ${logs.errorRate} — exceeds the ${threshold}% alert threshold.`);
+        }
+        const memMb = Number(memory.rssMb) || parseFloat(data.memoryUsage) || 0;
         if (memMb > 400) {
-            issues.push(
-                `<strong>High memory usage:</strong> ${data.memoryUsage} — consider restarting the server.`,
-            );
+            issues.push(`High memory usage: ${memMb.toFixed(2)} MB RSS — review backend memory usage.`);
         }
         if (issues.length > 0) {
             alertEl.className = 'admin-page-alert admin-page-alert--error';
-
-            // if it's a status error && we're an admin, handle it
-            const noticeButton = document.createElement('button');
-            noticeButton.type = 'button';
-            noticeButton.textContent = 'Handle';
-            noticeButton.addEventListener('click', async () => {
-                // set threshold to the error rate to acknowledge the issue and hide the alert until a new issue arises
-                threshold = errorRate + 0.01;
-                // change threshold on server side
-                await fetch('/api/admin/config/error-rate-threshold', {
-                    method: 'PATCH',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${state.token}`,
-                    },
-                    body: JSON.stringify({ threshold }),
-                });
-                renderStatus();
+            alertEl.replaceChildren();
+            issues.forEach((issue) => {
+                const message = document.createElement('p');
+                message.textContent = issue;
+                alertEl.appendChild(message);
             });
-
-            // button styling
-            noticeButton.style.marginLeft = 'auto';
-            noticeButton.style.padding = '4px 8px';
-            noticeButton.style.fontSize = '0.875rem';
-            noticeButton.style.opacity = '0.8';
-
-            alertEl.appendChild(noticeButton);
-
-            alertEl.innerHTML += issues.join('<br>');
+            if (state.role === 'admin' && errorRate > threshold && errorRate < 25) {
+                const acknowledgeButton = document.createElement('button');
+                acknowledgeButton.type = 'button';
+                acknowledgeButton.className = 'status-alert-action';
+                acknowledgeButton.textContent = 'Acknowledge error rate';
+                acknowledgeButton.addEventListener('click', async () => {
+                    acknowledgeButton.disabled = true;
+                    try {
+                        const response = await fetch('/api/admin/config/error-rate-threshold', {
+                            method: 'PATCH',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${state.token}`,
+                            },
+                            body: JSON.stringify({ threshold: errorRate + 0.01 }),
+                        });
+                        if (!response.ok) throw new Error('Failed to update error threshold');
+                        await renderStatus();
+                    } catch {
+                        acknowledgeButton.disabled = false;
+                        acknowledgeButton.textContent = 'Could not acknowledge — retry';
+                    }
+                });
+                alertEl.appendChild(acknowledgeButton);
+            }
             alertEl.style.display = 'block';
         } else {
             alertEl.style.display = 'none';
@@ -401,6 +446,131 @@ async function renderStatus() {
     }
 
     renderLogExplorer();
+}
+
+function formatCount(value) {
+    return Number(value || 0).toLocaleString();
+}
+
+function formatDuration(value) {
+    const duration = Number(value);
+    return Number.isFinite(duration) ? `${duration.toFixed(1)} ms` : 'N/A';
+}
+
+function renderTrafficChart(buckets, requestCount) {
+    const chart = document.getElementById('status-traffic-chart');
+    const summary = document.getElementById('status-traffic-summary');
+    if (!chart || !summary) return;
+
+    chart.textContent = '';
+    summary.textContent = `${formatCount(requestCount)} requests in the rolling 24-hour window`;
+    const maxCount = Math.max(1, ...buckets.map((bucket) => Number(bucket.count) || 0));
+
+    buckets.forEach((bucket) => {
+        const count = Number(bucket.count) || 0;
+        const column = document.createElement('div');
+        column.className = 'status-traffic-column';
+        column.title = `${new Date(bucket.hour).toLocaleString()} — ${formatCount(count)} requests`;
+
+        const bar = document.createElement('span');
+        bar.className = 'status-traffic-bar';
+        bar.style.height = `${Math.max(3, (count / maxCount) * 100)}%`;
+        bar.setAttribute('aria-hidden', 'true');
+
+        const label = document.createElement('span');
+        label.className = 'status-traffic-label';
+        label.textContent = new Date(bucket.hour).toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+        });
+
+        column.append(bar, label);
+        chart.appendChild(column);
+    });
+}
+
+function renderRuntimeDetails(data) {
+    const details = document.getElementById('status-runtime-details');
+    if (!details) return;
+
+    details.textContent = '';
+    const rows = [
+        ['Node.js', data.runtime?.nodeVersion || 'N/A'],
+        ['Host', [data.runtime?.platform, data.runtime?.architecture].filter(Boolean).join(' / ') || 'N/A'],
+        ['Memory (RSS)', data.memory?.rssMb != null ? `${data.memory.rssMb} MB` : 'N/A'],
+        ['Heap allocated', data.memory?.heapTotalMb != null ? `${data.memory.heapTotalMb} MB` : 'N/A'],
+        ['External memory', data.memory?.externalMb != null ? `${data.memory.externalMb} MB` : 'N/A'],
+        ['Client errors (4xx)', data.logs?.clientErrorRate || 'N/A'],
+        ['Latest request', formatLocalTime(data.logs?.latestRequestAt)],
+        ['Snapshot generated', formatLocalTime(data.generatedAt)],
+    ];
+
+    rows.forEach(([label, value]) => {
+        const term = document.createElement('dt');
+        const description = document.createElement('dd');
+        term.textContent = label;
+        description.textContent = value;
+        details.append(term, description);
+    });
+}
+
+function renderTopEndpoints(endpoints, averageDurations) {
+    const body = document.getElementById('status-top-endpoints');
+    if (!body) return;
+
+    body.textContent = '';
+    const rows = Object.entries(endpoints)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8);
+
+    if (!rows.length) {
+        appendEmptyTableRow(body, 3, 'No endpoint data available.');
+        return;
+    }
+
+    rows.forEach(([endpoint, count]) => {
+        const row = document.createElement('tr');
+        row.append(
+            createDetailsCell(endpoint || 'N/A', 'status-log-key'),
+            createDetailsCell(formatCount(count)),
+            createDetailsCell(averageDurations[endpoint] != null ? `${averageDurations[endpoint]} ms` : 'N/A'),
+        );
+        body.appendChild(row);
+    });
+}
+
+function renderRecentErrors(entries) {
+    const body = document.getElementById('status-recent-errors');
+    if (!body) return;
+
+    body.textContent = '';
+    const errors = entries
+        .filter((entry) => Number(entry.status) >= 400 && Number(entry.status) !== 404)
+        .sort((a, b) => compareByTime(b.time, a.time))
+        .slice(0, 8);
+
+    if (!errors.length) {
+        appendEmptyTableRow(body, 3, 'No recent errors in the retained log.');
+        return;
+    }
+
+    errors.forEach((entry) => {
+        const row = document.createElement('tr');
+        row.append(
+            createDetailsCell(formatLocalTime(entry.time)),
+            createDetailsCell(String(entry.status)),
+            createDetailsCell(`${entry.method || ''} ${entry.url || ''}`.trim() || 'N/A', 'status-log-key'),
+        );
+        body.appendChild(row);
+    });
+}
+
+function appendEmptyTableRow(body, columnCount, message) {
+    const row = document.createElement('tr');
+    const cell = createDetailsCell(message, 'status-empty-cell');
+    cell.colSpan = columnCount;
+    row.appendChild(cell);
+    body.appendChild(row);
 }
 
 function getLogExplorerEntries() {

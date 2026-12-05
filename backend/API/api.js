@@ -81,6 +81,12 @@ const adminMessagesWriteLimiter = createRateLimiter(
     'Too many message updates, please try again later.',
 );
 
+const adminEmailSendLimiter = createRateLimiter(
+    60 * 60 * 1000,
+    5,
+    'Too many emails sent. Please try again later.',
+);
+
 const adminMessagesBanLimiter = createRateLimiter(
     15 * 60 * 1000,
     40,
@@ -179,6 +185,7 @@ router.post('/api/contact', contactLimiter, (req, res) => contactApi.handleReque
 router.get('/contact/confirm', (req, res) => contactApi.handleRequest(req, res));
 
 // WCA data endpoint
+router.get('/api/wca/countries', wcaLimiter, (req, res) => wcaApi.handleCountriesRequest(req, res));
 router.get('/api/wca/averages', wcaLimiter, (req, res) => wcaApi.handleBatchAveragesRequest(req, res));
 router.get('/api/wca/:wcaId/:event', wcaLimiter, (req, res) => wcaApi.handleRequest(req, res));
 
@@ -578,6 +585,14 @@ router.post(
     adminMessagesWriteLimiter,
     adminSessionApi.requireOperatorOrAdmin.bind(adminSessionApi),
     (req, res) => adminSessionApi.handleReplyMessage(req, res),
+);
+
+// Send a one-off email (admin only).
+router.post(
+    '/api/admin/messages/send',
+    adminEmailSendLimiter,
+    adminSessionApi.requireAdmin.bind(adminSessionApi),
+    (req, res) => adminSessionApi.handleSendAdminEmail(req, res),
 );
 
 // =========================
