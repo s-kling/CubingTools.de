@@ -1,8 +1,9 @@
 import express from 'express';
+import { safeRouter } from '../lib/safe-router.js';
 import { db } from '../firebase.js';
 import NewsletterApi from './API/newsletter.api.js';
 
-const router = express.Router();
+const router = safeRouter(express.Router());
 const newsletterApi = new NewsletterApi(db);
 
 router.get('/newsletter/confirm', (req, res) => newsletterApi.handleConfirm(req, res));

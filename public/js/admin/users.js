@@ -279,7 +279,7 @@ function renderTable() {
             resetBtn.type = 'button';
             resetBtn.textContent = 'Reset Password';
             resetBtn.addEventListener('click', async () => {
-                if (!confirm(`Reset password for "${user.username}" to the default?`)) return;
+                if (!confirm(`Reset password for "${user.username}" to a new temporary password?`)) return;
                 await resetPassword(user.username);
             });
 
@@ -320,8 +320,11 @@ async function addUser(username, role, displayRole = '', name = '') {
             return;
         }
 
-        setStatus(`User "${username}" added with default password "cubingtools".`, 'is-success');
         await loadUsers();
+        setStatus(
+            `User "${username}" added. Temporary password (shown once): ${data.temporaryPassword}`,
+            'is-success',
+        );
     } catch {
         setStatus('Failed to add user.', 'is-error');
     }
@@ -441,11 +444,11 @@ async function resetPassword(username) {
             return;
         }
 
+        await loadUsers();
         setStatus(
-            `Password for "${username}" reset to default. They will be prompted to change it on next login.`,
+            `Password for "${username}" reset. Temporary password (shown once): ${data.temporaryPassword}`,
             'is-success',
         );
-        await loadUsers();
     } catch {
         setStatus('Failed to reset password.', 'is-error');
     }

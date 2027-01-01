@@ -3,6 +3,10 @@ import crypto from 'crypto';
 import { SessionTokens, loadSessionSecret } from '../../lib/session-token.js';
 
 const BCRYPT_ROUNDS = 12;
+// The old shared default password. It is public in the repository, so it is never accepted.
+const LEGACY_DEFAULT_PASSWORD = 'cubingtools';
+
+const temporaryPassword = () => crypto.randomBytes(12).toString('base64url');
 
 export default class AdminSessionApi {
     constructor(contactApi, _db, options = {}) {
@@ -28,6 +32,7 @@ export default class AdminSessionApi {
             next.set(String(u.username).toLowerCase(), {
                 role: u.role,
                 sessionsValidFrom: Number(u.sessionsValidFrom) || 0,
+                firstLogin: Boolean(u.firstLogin),
             });
         }
         this.userIndex = next;
@@ -145,7 +150,9 @@ export default class AdminSessionApi {
             isValid = false;
         }
 
-        if (!isValid) return res.status(401).json({ error: 'Unauthorized' });
+        if (!isValid || password === LEGACY_DEFAULT_PASSWORD) {
+            return res.status(401).json({ error: 'Unauthorized' });
+        }
 
         user.lastLogin = new Date().toISOString();
         await this._saveUser(user.username, user);
@@ -223,12 +230,21 @@ export default class AdminSessionApi {
         return res.json({ success: true, color });
     }
 
+    // Accounts with a temporary password may only verify their session and change the password.
+    _mustChangePassword(session) {
+        const key = String(session.username || '').toLowerCase();
+        return Boolean(this.userIndex.get(key)?.firstLogin);
+    }
+
     // Express middleware guard for protected admin routes (any role).
     requireAuth(req, res, next) {
         const token = this.extractToken(req);
         const session = this.verifyToken(token);
         if (!session) {
             return res.status(401).json({ error: 'Unauthorized' });
+        }
+        if (this._mustChangePassword(session)) {
+            return res.status(403).json({ error: 'Password change required' });
         }
         req.adminUser = {
             username: session.username,
@@ -245,6 +261,9 @@ export default class AdminSessionApi {
         const session = this.verifyToken(token);
         if (!session) {
             return res.status(401).json({ error: 'Unauthorized' });
+        }
+        if (this._mustChangePassword(session)) {
+            return res.status(403).json({ error: 'Password change required' });
         }
         if (session.role !== 'admin') {
             return res.status(403).json({ error: 'Forbidden: admin access required' });
@@ -265,6 +284,9 @@ export default class AdminSessionApi {
         if (!session) {
             return res.status(401).json({ error: 'Unauthorized' });
         }
+        if (this._mustChangePassword(session)) {
+            return res.status(403).json({ error: 'Password change required' });
+        }
         if (session.role !== 'admin' && session.role !== 'operator') {
             return res.status(403).json({ error: 'Forbidden: operator or admin access required' });
         }
@@ -284,7 +306,11 @@ export default class AdminSessionApi {
         if (!session) return res.status(401).json({ error: 'Unauthorized' });
 
         const { newPassword } = req.body || {};
-        if (!newPassword || typeof newPassword !== 'string' || newPassword.length < 8) {
+        if (
+            typeof newPassword !== 'string' ||
+            newPassword.length < 8 ||
+            newPassword === LEGACY_DEFAULT_PASSWORD
+        ) {
             return res.status(400).json({ error: 'New password must be at least 8 characters' });
         }
 
@@ -294,9 +320,26 @@ export default class AdminSessionApi {
 
         user.password = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
         user.firstLogin = false;
+        // Sign out every other session, then hand this client a fresh token.
+        const now = Date.now();
+        user.sessionsValidFrom = now;
         await this._saveUser(user.username, user);
+        this.userIndex.set(user.username.toLowerCase(), {
+            role: user.role,
+            sessionsValidFrom: now,
+            firstLogin: false,
+        });
+        const freshToken = this.tokens.issue(
+            {
+                username: user.username,
+                role: user.role,
+                displayRole: user.displayRole || null,
+                name: user.name || null,
+            },
+            now,
+        );
 
-        return res.json({ success: true });
+        return res.json({ success: true, token: freshToken });
     }
 
     // Return list of users (passwords omitted) for admin UI.
@@ -348,7 +391,8 @@ export default class AdminSessionApi {
         // Generate a random color for the user
         const randomColor = `#${crypto.randomBytes(3).toString('hex')}`;
 
-        const defaultPasswordHash = await bcrypt.hash('cubingtools', BCRYPT_ROUNDS);
+        const tempPassword = temporaryPassword();
+        const defaultPasswordHash = await bcrypt.hash(tempPassword, BCRYPT_ROUNDS);
         const defaultDisplayRole =
             normalizedRole === 'admin'
                 ? 'Admin'
@@ -365,7 +409,7 @@ export default class AdminSessionApi {
             firstLogin: true,
         };
         await this._saveUser(newUser.username, newUser);
-        return res.status(201).json({ success: true });
+        return res.status(201).json({ success: true, temporaryPassword: tempPassword });
     }
 
     // Delete a user by username (admin only, cannot delete self).
@@ -474,10 +518,12 @@ export default class AdminSessionApi {
             return res.status(404).json({ error: 'User not found' });
         }
 
-        user.password = await bcrypt.hash('cubingtools', BCRYPT_ROUNDS);
+        const tempPassword = temporaryPassword();
+        user.password = await bcrypt.hash(tempPassword, BCRYPT_ROUNDS);
         user.firstLogin = true;
+        user.sessionsValidFrom = Date.now();
         await this._saveUser(user.username, user);
-        return res.json({ success: true });
+        return res.json({ success: true, temporaryPassword: tempPassword });
     }
 
     // Assign or unassign a message to a specific admin user.

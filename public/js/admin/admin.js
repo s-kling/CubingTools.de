@@ -105,7 +105,7 @@ function showChangePasswordForm() {
         }
 
         try {
-            const token = sessionStorage.getItem(SESSION_KEY);
+            let token = sessionStorage.getItem(SESSION_KEY);
             const response = await fetch('/api/admin/change-password', {
                 method: 'POST',
                 headers: {
@@ -116,6 +116,10 @@ function showChangePasswordForm() {
             });
 
             if (!response.ok) throw new Error('Failed to change password');
+
+            // The server revokes old sessions on password change and issues a new token.
+            ({ token } = await response.json());
+            sessionStorage.setItem(SESSION_KEY, token);
 
             adminChangePasswordSection.style.display = 'none';
 

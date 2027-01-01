@@ -533,7 +533,7 @@ function filterToolsSheet(query, tools) {
 
     const matched = (tools || []).filter((t) => t.title.toLowerCase().includes(q));
     if (matched.length === 0) {
-        list.innerHTML = `<li class="mobile-tools-sheet__empty">No tools match "<strong>${q}</strong>"</li>`;
+        list.innerHTML = `<li class="mobile-tools-sheet__empty">No tools match "<strong>${q.replace(/[&<>]/g, (c) => `&#${c.charCodeAt(0)};`)}</strong>"</li>`;
         return;
     }
 

@@ -10,7 +10,14 @@ import axios from 'axios';
 
 import { randomScrambleForEvent } from 'cubing/scramble';
 
-const router = express.Router();
+import { safeRouter } from '../lib/safe-router.js';
+
+const router = safeRouter(express.Router());
+
+// Competition and message ids are plain tokens; refuse anything that could alter upstream URLs.
+router.param('id', (req, res, next, id) =>
+    /^[A-Za-z0-9_-]{1,64}$/.test(id) ? next() : res.status(400).json({ error: 'Invalid id' }),
+);
 
 import { db } from '../firebase.js';
 const packageJson = JSON.parse(

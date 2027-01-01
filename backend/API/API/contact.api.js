@@ -243,9 +243,15 @@ export default class ContactApi {
             isAppeal,
         } = req.body || {};
 
-        const appealRequested = this.parseBooleanFlag(isAppeal);
-
         const { id } = req.query;
+
+        // Reject objects/arrays where text is expected: coercing them can throw.
+        const textFields = [name, email, tool, message, recaptchaResponse, recaptchaToken];
+        if (!id && textFields.some((v) => v != null && typeof v !== 'string')) {
+            return res.status(400).json({ success: false, error: 'Invalid field type' });
+        }
+
+        const appealRequested = this.parseBooleanFlag(isAppeal);
 
         if (id) {
             const valid = await this.validateConfirmationLink(id);
@@ -633,7 +639,7 @@ export default class ContactApi {
                 .replace(/'/g, '&#39;');
 
         const id = crypto.randomBytes(16).toString('hex');
-        this.saveMessage({
+        await this.saveMessage({
             id,
             sec_ip,
             name,
@@ -681,7 +687,8 @@ export default class ContactApi {
 
             const info = await transporter.sendMail({
                 from: `CubingTools.de <${process.env.EMAIL_USER}>`,
-                to: `${headerName}, <${headerEmail}>`,
+                // Object form: the name can never be parsed as extra recipients.
+                to: { name: headerName, address: headerEmail },
                 subject: 'Confirmation of your message to CubingTools',
                 html: htmlContent,
             });
@@ -738,7 +745,7 @@ export default class ContactApi {
 
             const info = await transporter.sendMail({
                 from: `CubingTools.de <${process.env.EMAIL_USER}>`,
-                replyTo: `${headerReplyName} <${headerReplyEmail}>`,
+                replyTo: { name: headerReplyName, address: headerReplyEmail },
                 to: `Sebastian <${process.env.EMAIL_RECEIVER}>`,
                 subject: 'New contact message from CubingTools.de',
                 html: htmlContent,

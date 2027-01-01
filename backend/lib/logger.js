@@ -16,6 +16,17 @@ const ansi = {
 };
 const color = (c, v) => `${ansi[c] || ''}${v}${ansi.reset}`;
 
+/** Confirmation ids and newsletter tokens are credentials: keep them out of the logs. */
+export function redactUrl(url) {
+    const [pathname, ...rest] = String(url).split('?');
+    if (rest.length === 0) return pathname;
+    const params = new URLSearchParams(rest.join('?'));
+    for (const key of [...params.keys()]) {
+        if (/^(id|token)$/i.test(key)) params.set(key, 'REDACTED');
+    }
+    return `${pathname}?${params}`;
+}
+
 export function logFilePath({ beta, role }) {
     // Keep the historical names for the web log so the status dashboard keeps working.
     const base = beta ? 'beta' : 'server';
@@ -84,7 +95,7 @@ export class RequestLogger {
         const entry = {
             time: new Date().toISOString(),
             method: req.method,
-            url: req.originalUrl,
+            url: redactUrl(req.originalUrl),
             status: res.statusCode,
             durationMs,
             userAgent: req.headers['user-agent'] || null,
@@ -97,7 +108,7 @@ export class RequestLogger {
         if (this.debug) {
             const c = res.statusCode >= 500 ? 'red' : res.statusCode >= 400 ? 'yellow' : 'green';
             console.log(
-                `${color('cyan', req.method.padEnd(6))} ${req.originalUrl} ${color(c, res.statusCode)} ${color('yellow', durationMs + 'ms')}`,
+                `${color('cyan', req.method.padEnd(6))} ${entry.url} ${color(c, res.statusCode)} ${color('yellow', durationMs + 'ms')}`,
             );
         }
     }
