@@ -2620,63 +2620,95 @@ main.zen-mode .timer-display {
     }
 }
 
-/* ===== VERTICAL STAT LIST ===== */
+/* ===== GLANCEABLE STATS ===== */
 
 .stats-box .stats,
 .comp-stats-section .stats {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: center;
+    gap: var(--space-sm);
     width: 100%;
+}
+
+.comp-stats-section .stats {
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
 }
 
 .stats-box .stat-card,
 .comp-stats-section .stat-card {
+    --stat-accent: var(--link-color);
+    position: relative;
     display: flex;
-    flex-direction: row;
-    align-items: baseline;
-    gap: var(--space-sm);
-    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.28rem;
+    width: auto;
     min-width: 0;
-    padding: var(--space-xs) 0;
-    background: transparent;
-    border: 0;
-    border-bottom: 1px solid var(--card-border);
-    border-radius: 0;
+    min-height: 7rem;
+    padding: 0.75rem;
+    overflow: hidden;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-left: 3px solid var(--stat-accent);
+    border-radius: var(--main-radius);
     text-align: left;
+    transition: transform 150ms ease, border-color 150ms ease;
 }
 
-.stats-box .stat-card:last-child,
-.comp-stats-section .stat-card:last-child {
-    border-bottom: 0;
+.stats-box .stat-card:hover,
+.comp-stats-section .stat-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--stat-accent);
+}
+
+.stat-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    width: 100%;
+    min-width: 0;
+}
+
+.stat-icon {
+    display: grid;
+    flex: 0 0 1.8rem;
+    width: 1.8rem;
+    height: 1.8rem;
+    place-items: center;
+    border-radius: 0.6rem;
+    background: var(--main-lighter);
+    color: var(--stat-accent, var(--link-color));
+    font-size: 0.85rem;
 }
 
 .stats-box .stat-label,
 .comp-stats-section .stat-label {
-    flex: 0 0 7.5rem;
-    font-size: 0.78rem;
-    letter-spacing: 0.04em;
+    min-width: 0;
     color: var(--secondary-text);
+    font-size: 0.73rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
 }
 
 .stats-box .stat-label::after,
 .comp-stats-section .stat-label::after {
-    content: ":";
+    content: none;
 }
 
 .stats-box .stat-value,
 .comp-stats-section .stat-value {
     display: inline-flex;
-    order: 2;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: 0.45em;
+    gap: 0.3rem 0.45rem;
     min-width: 0;
-    font-size: var(--font-size-base);
-    font-weight: 700;
     color: var(--main-text);
+    font-size: clamp(1.05rem, 1.45vw, 1.4rem);
+    font-weight: 750;
+    line-height: 1.1;
 }
 
 .stats-box .stat-value > div,
@@ -2684,12 +2716,20 @@ main.zen-mode .timer-display {
     position: static !important;
 }
 
+.stat-hint {
+    color: var(--secondary-text);
+    font-size: 0.67rem;
+    line-height: 1.2;
+}
+
 .stats-box .stat-prob,
 .comp-stats-section .stat-prob {
     position: static;
-    display: inline;
-    order: 1;
+    display: inline-flex;
+    align-items: baseline;
+    order: 0;
     transform: none;
+    width: fit-content;
     height: auto;
     padding: 0;
     background: transparent;
@@ -2697,9 +2737,16 @@ main.zen-mode .timer-display {
     border-radius: 0;
     box-shadow: none;
     color: var(--warning);
-    font-size: 0.85em;
-    line-height: inherit;
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.2;
     opacity: 1;
+    pointer-events: none;
+}
+
+.stats-box .stat-prob:empty,
+.comp-stats-section .stat-prob:empty {
+    display: none;
 }
 
 .stats-box .stat-probability::after,
@@ -2709,17 +2756,21 @@ main.zen-mode .timer-display {
 
 .stats-box #mla-solve,
 .comp-stats-section #comp-mla-solve {
-    order: 3;
     color: var(--secondary-text);
-    font-size: 0.85em;
+    font-size: 0.7rem;
     font-weight: 600;
 }
 
 .stats-box .pr-rank-pill,
 .comp-stats-section .pr-rank-pill {
-    position: static;
-    display: inline;
-    transform: none;
+    position: static !important;
+    display: inline-flex;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: none !important;
+    width: fit-content;
     height: auto;
     padding: 0;
     background: transparent !important;
@@ -2727,69 +2778,178 @@ main.zen-mode .timer-display {
     border-radius: 0;
     box-shadow: none;
     color: var(--link-color);
-    font-size: 0.8em;
+    font-size: 0.68rem;
     line-height: inherit;
     opacity: 1 !important;
 }
 
-.stats-box #card-mean .stat-value,
-.comp-stats-section #comp-card-mean .stat-value {
-    color: var(--link-color);
+.stats-box #card-mean,
+.comp-stats-section #comp-card-mean {
+    --stat-accent: var(--link-color);
 }
 
-.stats-box #card-bpa .stat-value,
-.comp-stats-section #comp-card-bpa .stat-value {
-    color: var(--success);
+.stats-box #card-bpa,
+.comp-stats-section #comp-card-bpa {
+    --stat-accent: var(--success);
 }
 
-.stats-box #card-wpa .stat-value,
-.comp-stats-section #comp-card-wpa .stat-value {
-    color: var(--error);
+.stats-box #card-wpa,
+.comp-stats-section #comp-card-wpa {
+    --stat-accent: var(--error);
 }
 
-.stats-box #card-mla .stat-value,
-.comp-stats-section #comp-card-mla .stat-value {
-    color: var(--warning);
+.stats-box #card-mla,
+.comp-stats-section #comp-card-mla {
+    --stat-accent: var(--warning);
 }
 
-.stats-box #card-tft .stat-value,
-.comp-stats-section #comp-card-tft .stat-value {
-    color: var(--link-color);
+.stats-box #card-tft,
+.comp-stats-section #comp-card-tft {
+    --stat-accent: var(--link-color);
+}
+
+.stats-box .after-average,
+.comp-stats-section #comp-card-average {
+    --stat-accent: var(--success);
+}
+
+.stats-box .after-average,
+.comp-stats-section #comp-card-average {
+    grid-column: 1 / -1;
+    align-items: center;
+    text-align: center;
+}
+
+.stats-box .after-average .stat-heading,
+.comp-stats-section #comp-card-average .stat-heading {
+    justify-content: center;
 }
 
 .stats-box .after-average .stat-value,
 .comp-stats-section #comp-card-average .stat-value {
-    color: var(--success);
+    font-size: clamp(1.4rem, 2vw, 1.8rem);
 }
 
-.stats-box #card-tft .stat-label,
-.comp-stats-section #comp-card-tft .stat-label {
+.session-overview .stat-card {
+    display: grid;
+    grid-template-columns: 2.2rem minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    justify-items: start;
+    gap: 0.2rem 0.65rem;
+    flex: 1 1 145px;
+    min-width: 0;
+    padding: 0.85rem;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    text-align: left;
+}
+
+.session-overview .stat-icon {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 2.2rem;
+    height: 2.2rem;
     color: var(--link-color);
+    font-size: 1rem;
+}
+
+.session-overview .stat-label {
+    grid-column: 2;
+    color: var(--secondary-text);
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+}
+
+.session-overview .stat-value {
+    grid-column: 2;
+    color: var(--main-text);
+    font-size: 1.1rem;
+    font-weight: 750;
+    line-height: 1.1;
+}
+
+@media (max-width: 650px) {
+    .stats-box .stat-card,
+    .comp-stats-section .stat-card {
+        min-height: 6.5rem;
+        padding: 0.65rem;
+    }
+
+    .session-overview .stat-card {
+        flex-basis: 135px;
+    }
 }
 
 @media (max-width: 480px) {
-    .stats-box .stats,
-    .comp-stats-section .stats {
+    .bottom-row {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
         overflow: visible;
-        flex-wrap: nowrap;
     }
 
-    .stats-box .stat-card,
-    .comp-stats-section .stat-card {
-        flex: 0 0 auto;
+    .bottom-solves {
+        flex: 0 1 auto;
         width: 100%;
-        min-height: 0;
-        padding: var(--space-xs) 0;
-        border-right: 0;
+        max-height: 10rem;
+    }
+
+    .stats-box {
+        flex: 1 1 auto;
+        width: 100%;
+        min-width: 0;
+        overflow: visible;
+    }
+
+    .stats-box .stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-xs);
+        overflow: visible;
+        padding: 0;
+    }
+
+    .stats-box .stat-card {
+        min-height: 6.5rem;
+    }
+
+    .stats-box .stat-icon,
+    .comp-stats-section .stat-icon {
+        flex-basis: 1.55rem;
+        width: 1.55rem;
+        height: 1.55rem;
     }
 
     .stats-box .stat-label,
     .comp-stats-section .stat-label {
-        flex-basis: 6.5rem;
+        font-size: 0.66rem;
+        letter-spacing: 0.02em;
     }
 
-    .stats-box .stat-prob,
-    .comp-stats-section .stat-prob {
-        display: inline;
+    .stats-box .stat-value,
+    .comp-stats-section .stat-value {
+        font-size: 1rem;
+    }
+
+    .stats-box #card-tft .stat-value,
+    .comp-stats-section #comp-card-tft .stat-value {
+        font-size: 0.88rem;
+    }
+
+    .stats-box .stat-value > div,
+    .comp-stats-section .stat-value > div {
+        white-space: nowrap;
+    }
+
+    .comp-stats-section .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .session-overview .stat-card {
+        flex-basis: 145px;
     }
 }

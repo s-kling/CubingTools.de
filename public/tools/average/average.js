@@ -227,11 +227,15 @@ function updateSessionStats() {
     const avgElem = document.getElementById('sessionAvg');
     const countElem = document.getElementById('sessionCount');
     const deleteShame = document.getElementById('deleteStatShame');
+    const bestLabel = bestElem?.closest('.stat-card')?.querySelector('.stat-label');
+    const avgLabel = avgElem?.closest('.stat-card')?.querySelector('.stat-label');
     const countLabel = countElem?.closest('.stat-card')?.querySelector('.stat-label');
 
     if (deleteShame) deleteShame.textContent = state.deleteStatShameCounter || 0;
 
     if (statsView === 'solves') {
+        if (bestLabel) bestLabel.textContent = 'Best solve';
+        if (avgLabel) avgLabel.textContent = 'Average solve time';
         if (countLabel) countLabel.textContent = 'Solves';
 
         const allSolves = [];
@@ -260,6 +264,8 @@ function updateSessionStats() {
             if (avgElem) avgElem.textContent = 'DNF';
         }
     } else {
+        if (bestLabel) bestLabel.textContent = 'Best recorded average';
+        if (avgLabel) avgLabel.textContent = 'Average of averages';
         if (countLabel) countLabel.textContent = 'Averages';
 
         const eventAverages = state.averageTags.filter((tag) => tag.event === currentEvent);
@@ -4373,9 +4379,7 @@ function calculateCompStats() {
         if (dnfInFilled > 0) {
             meanEl.textContent = 'DNF';
         } else if (finiteFilledVals.length > 0) {
-            meanEl.textContent = formatTime(
-                CubingCore.meanOfFinite(finiteFilledVals),
-            );
+            meanEl.textContent = formatTime(CubingCore.meanOfFinite(finiteFilledVals));
         }
     }
 
@@ -4386,7 +4390,9 @@ function calculateCompStats() {
 
         const averageValue = getAverageValueForSet(compState.times.slice(0, n), state.eventType);
         const average =
-            averageValue === null || !Number.isFinite(averageValue) ? 'DNF' : averageValue.toFixed(2);
+            averageValue === null || !Number.isFinite(averageValue)
+                ? 'DNF'
+                : averageValue.toFixed(2);
 
         if (avgEl) {
             const numeric = average === 'DNF' ? null : parseFloat(average);
@@ -4432,6 +4438,7 @@ function calculateCompStats() {
                     tftEl.appendChild(timeDiv);
                     const prob = getCompTftProbability(tft);
                     if (prob !== null) {
+                        alert(prob);
                         const probDiv = document.createElement('div');
                         probDiv.className = 'stat-prob stat-probability';
                         probDiv.textContent = `${prob}%`;
@@ -4455,7 +4462,10 @@ function calculateCompStats() {
                 if (mlaSolveEl) mlaSolveEl.textContent = `if ${formatTime(medianSolve)}`;
 
                 if (mlaEl) {
-                    const mlaVal = CubingCore.averageForEvent([...currentValues, medianSolve], state.eventType);
+                    const mlaVal = CubingCore.averageForEvent(
+                        [...currentValues, medianSolve],
+                        state.eventType,
+                    );
                     if (mlaVal === null || !Number.isFinite(mlaVal)) {
                         renderMetricValue(mlaEl, 'DNF', {});
                     } else {

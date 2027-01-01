@@ -125,6 +125,7 @@
 
 .scout-toolbar {
     display: flex;
+    flex-direction: column;
     gap: 0.75rem;
     padding: 1rem;
     border-radius: 16px;
@@ -138,6 +139,52 @@
     gap: 0.75rem;
     width: 100%;
     flex-wrap: wrap;
+}
+
+.scout-id-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    width: 100%;
+}
+
+.scout-id-label {
+    color: var(--secondary-text);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.scout-id-controls {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.scout-id-input {
+    flex: 1;
+    min-width: 200px;
+}
+
+.scout-id-button {
+    min-height: 48px;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--card-border) !important;
+    border-radius: 14px !important;
+    background: var(--button-background) !important;
+    color: var(--button-color) !important;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.scout-id-button:hover {
+    filter: brightness(1.08);
+}
+
+.scout-id-button:disabled {
+    cursor: wait;
+    opacity: 0.7;
 }
 
 .scout-search-wrap {

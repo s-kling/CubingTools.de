@@ -17,6 +17,29 @@ async function session(event = '333') {
     return { p, add, tags, window };
 }
 
+test('stats summary labels describe the selected averages or solves view', async () => {
+    const { p, window } = await session();
+    assert.equal(
+        window.document.querySelector('#sessionBest').previousElementSibling.textContent,
+        'Best recorded average',
+    );
+    assert.equal(
+        window.document.querySelector('#sessionAvg').previousElementSibling.textContent,
+        'Average of averages',
+    );
+
+    window.document.getElementById('statsViewSolves').click();
+    assert.equal(
+        window.document.querySelector('#sessionBest').previousElementSibling.textContent,
+        'Best solve',
+    );
+    assert.equal(
+        window.document.querySelector('#sessionAvg').previousElementSibling.textContent,
+        'Average solve time',
+    );
+    await p.close();
+});
+
 test('Ao5 with exactly one DNF is a valid, saved average (WCA: the DNF is the dropped worst)', async () => {
     const { p, add, tags } = await session('333');
     for (const t of ['DNF', '9.00', '10.00', '11.00', '12.00']) add(t);
