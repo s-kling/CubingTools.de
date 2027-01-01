@@ -40,6 +40,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         initAdminNav(data.role, 'users', data.username, data.color);
         buildDashboard();
         await loadUsers();
+        await loadOnlineVisitorCount();
+        setInterval(loadOnlineVisitorCount, 30_000);
     } catch {
         redirectToLogin();
     }
@@ -54,6 +56,9 @@ function buildDashboard() {
     const isAdmin = state.role === 'admin';
     dashboard.innerHTML = `
         <div class="users-dashboard">
+            <section class="users-online-count card" id="online-users" aria-live="polite">
+                Online visitors (last 2 minutes): checking…
+            </section>
             ${
                 isAdmin
                     ? `<section class="users-controls card">
@@ -124,6 +129,31 @@ function buildDashboard() {
 
     document.getElementById('users-loading').style.display = 'none';
     document.getElementById('users-dashboard').style.display = 'block';
+}
+
+async function loadOnlineVisitorCount() {
+    const onlineUsers = document.getElementById('online-users');
+    if (!onlineUsers || !state.token) return;
+
+    try {
+        const response = await fetch('/api/admin/online-users', {
+            headers: { Authorization: `Bearer ${state.token}` },
+        });
+        if (response.status === 401 || response.status === 403) {
+            redirectToLogin();
+            return;
+        }
+        if (!response.ok) throw new Error('Failed to load online visitor count');
+
+        const data = await response.json();
+        if (!Number.isInteger(data.count) || data.count < 0) {
+            throw new Error('Invalid online visitor count');
+        }
+        onlineUsers.textContent = `Online visitors (last 2 minutes): ${data.count}`;
+    } catch (error) {
+        console.error('Unable to load online visitor count:', error);
+        onlineUsers.textContent = 'Online visitors: unavailable';
+    }
 }
 
 async function loadUsers() {

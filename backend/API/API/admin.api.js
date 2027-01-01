@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
 import { SessionTokens, loadSessionSecret } from '../../lib/session-token.js';
+import { getOnlineVisitorCount, recordOnlineVisitor } from '../../lib/online-visitors.js';
 
 const BCRYPT_ROUNDS = 12;
 
@@ -308,6 +309,31 @@ export default class AdminSessionApi {
             displayRole: rest.displayRole || rest.role || 'Operator',
         }));
         return res.json({ users: safe });
+    }
+
+    async handleOnlineVisitorHeartbeat(req, res) {
+        const { visitorId } = req.body || {};
+        if (typeof visitorId !== 'string' || !/^[a-f0-9]{32}$/.test(visitorId)) {
+            return res.status(400).json({ error: 'Invalid visitor ID' });
+        }
+
+        try {
+            await recordOnlineVisitor(visitorId);
+            return res.status(204).end();
+        } catch (err) {
+            console.error('[admin] online visitor heartbeat failed:', err.message);
+            return res.status(503).json({ error: 'Online visitor tracking unavailable' });
+        }
+    }
+
+    async handleOnlineVisitorCount(_req, res) {
+        try {
+            const count = await getOnlineVisitorCount();
+            return res.json({ count });
+        } catch (err) {
+            console.error('[admin] online visitor count failed:', err.message);
+            return res.status(503).json({ error: 'Online visitor count unavailable' });
+        }
     }
 
     // Return usernames, colors, and display roles (any authenticated user, for assignment dropdowns).

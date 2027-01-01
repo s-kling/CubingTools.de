@@ -87,6 +87,7 @@ Path: `public/html/admin/`
 - Password login endpoint: `POST /api/admin/login`
 - Token verification endpoint: `GET /api/admin/verify`
 - Session token stored in browser session storage
+- If locked out, run `npm run admin:reset-password -- <username>` from a terminal. The command prompts twice for a hidden password and invalidates existing sessions.
 
 ### Status dashboard
 

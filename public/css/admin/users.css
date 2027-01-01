@@ -20,6 +20,11 @@
     color: var(--secondary-text);
 }
 
+.users-online-count {
+    color: var(--secondary-text);
+    font-weight: 600;
+}
+
 .users-status.is-success {
     color: var(--success);
     border-color: rgba(22, 163, 74, 0.30);

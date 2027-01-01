@@ -1,4 +1,4 @@
-let currentPrivacyPolicyVersion = '2026-08-01';
+let currentPrivacyPolicyVersion = '2027-01-01';
 const GITHUB_BUG_REPORT_URL = 'https://github.com/s-kling/cubingtools.de/issues/new';
 const USER_ERROR_POPUP_COOLDOWN_MS = 20000;
 const recentUserFeedbackPopups = new Map();
@@ -632,7 +632,42 @@ window.closeMobileSheets = closeMobileSheets;
 
 // ─────────────────────────────────────────────────────────────
 
+function startOnlineVisitorHeartbeat() {
+    if (location.pathname.startsWith('/admin')) return;
+
+    let visitorId;
+    try {
+        visitorId = sessionStorage.getItem('online-visitor-id');
+        if (!visitorId) {
+            visitorId = Array.from(crypto.getRandomValues(new Uint8Array(16)))
+                .map((byte) => byte.toString(16).padStart(2, '0'))
+                .join('');
+            sessionStorage.setItem('online-visitor-id', visitorId);
+        }
+    } catch (error) {
+        console.warn('Online visitor tracking could not initialize:', error);
+        return;
+    }
+
+    const sendHeartbeat = () => {
+        fetch('/api/presence', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ visitorId }),
+            keepalive: true,
+        }).catch((error) => console.warn('Online visitor heartbeat failed:', error));
+    };
+
+    sendHeartbeat();
+    setInterval(sendHeartbeat, 30_000);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) sendHeartbeat();
+    });
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+    startOnlineVisitorHeartbeat();
+
     // COOKIE CONSENT
     const cookiesAccepted = localStorage.getItem('cookies_accepted');
 

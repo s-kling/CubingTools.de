@@ -10,6 +10,7 @@
         "logic": "node backend/logic/server.js",
         "jobs": "node backend/jobs/index.js",
         "debug": "node inspect backend/server.js",
+        "admin:reset-password": "node backend/reset-admin-password.js",
         "test": "node --test backend/tests/*.test.js"
     },
     "author": "S. Kling",

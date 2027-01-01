@@ -13,6 +13,7 @@ import { hostRateLimitCounters } from '../lib/ratelimit.js';
 import { corsMiddleware } from '../lib/cors.js';
 import { sanitizeBody } from '../lib/sanitize.js';
 import { loadSessionSecret } from '../lib/session-token.js';
+import { hostOnlineVisitors } from '../lib/online-visitors.js';
 
 export async function createLogicApp({ config, logger = null }) {
     const app = express();
@@ -68,11 +69,13 @@ export async function startLogic() {
         primary: async () => {
             loadSessionSecret(); // create the key once, before any worker needs it
             const stopCounters = hostRateLimitCounters();
+            const stopOnlineVisitors = hostOnlineVisitors();
             logger = new RequestLogger({ file: logFilePath({ beta: args.beta, role }), retentionDays: config.log_retention_days, debug: args.debug });
             const t = setInterval(() => logger.prune().catch((e) => console.error('[logic] log prune failed:', e.message)), 24 * 60 * 60 * 1000);
             t.unref();
             return async () => {
                 stopCounters();
+                stopOnlineVisitors();
                 clearInterval(t);
                 await logger.close();
             };

@@ -111,6 +111,12 @@ const adminUsersWriteLimiter = createRateLimiter(
     'Too many user management requests, please try again later.',
 );
 
+const onlineVisitorLimiter = createRateLimiter(
+    60 * 1000,
+    120,
+    'Too many presence updates. Please try again later.',
+);
+
 const wcaLimiter = createRateLimiter(
     15 * 60 * 1000,
     180,
@@ -289,6 +295,10 @@ router.get('/api/competitions/:id/analyze/:eventId/:roundId/stream', analysisLim
 // Admin Authentication
 // =========================
 
+router.post('/api/presence', onlineVisitorLimiter, (req, res) =>
+    adminSessionApi.handleOnlineVisitorHeartbeat(req, res),
+);
+
 // Login
 router.post('/api/admin/login', adminLoginLimiter, (req, res) =>
     adminSessionApi.handleLogin(req, res),
@@ -346,6 +356,13 @@ router.get(
     adminUsersReadLimiter,
     adminSessionApi.requireOperatorOrAdmin.bind(adminSessionApi),
     (req, res) => adminSessionApi.listUsers(req, res),
+);
+
+router.get(
+    '/api/admin/online-users',
+    adminUsersReadLimiter,
+    adminSessionApi.requireOperatorOrAdmin.bind(adminSessionApi),
+    (req, res) => adminSessionApi.handleOnlineVisitorCount(req, res),
 );
 
 // Add user
