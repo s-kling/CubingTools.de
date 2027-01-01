@@ -1,673 +1,1012 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+    <head>
+        <script>
+            (function () {
+                try {
+                    var t = localStorage.getItem('theme') || 'dark';
+                    document.documentElement.setAttribute('data-theme', t);
+                } catch (e) {}
+            })();
+        </script>
+        <!-- Basic Metadata -->
+        <title>Average Calculator</title>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+            name="description"
+            content="Track your solve times with a built-in timer or manual input, and instantly see whether your current average is on track to beat your official Personal Record. Use the timer, compare your practice performance to your WCA profile, and analyze what you need to hit your next PR."
+        />
+        <!-- Slogan used only in the carousel -->
+        <meta name="slogan" content="Every solve counts. See how much." />
+        <meta
+            name="keywords"
+            content="WCA, world cube association, cubing, speedcubing, tool, tools, cubingtools, cubing tool, cubing tools, ao5, average of 5, mo3, mean of 3, average, mean, calculator, calculate, pr, personal record, timer, stopwatch, online timer, cubing timer, solve timer, manual input, practice, statistics, cstimer, cs timer, twisty timer, twisty"
+        />
 
-<head>
-    <script>(function(){try{var t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){}})()</script>
-    <!-- Basic Metadata -->
-    <title>Average Calculator</title>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Track your solve times with a built-in timer or manual input, and instantly see whether your current average is on track to beat your official Personal Record. Use the timer, compare your practice performance to your WCA profile, and analyze what you need to hit your next PR.">
-    <!-- Slogan used only in the carousel -->
-    <meta name="slogan" content="Every solve counts. See how much.">
-    <meta name="keywords" content="WCA, world cube association, cubing, speedcubing, tool, tools, cubingtools, cubing tool, cubing tools, ao5, average of 5, mo3, mean of 3, average, mean, calculator, calculate, pr, personal record, timer, stopwatch, online timer, cubing timer, solve timer, manual input, practice, statistics, cstimer, cs timer, twisty timer, twisty">
-    
-    <!-- Other Fancy Things -->
-    <link rel="icon" href="/assets/favicon.ico" type="image/x-icon">
-    <link rel="apple-touch-icon" href="/assets/logo_no_text.png">
+        <!-- Other Fancy Things -->
+        <link rel="icon" href="/assets/favicon.ico" type="image/x-icon" />
+        <link rel="apple-touch-icon" href="/assets/logo_no_text.png" />
 
-    <!-- Open Graph Metadata (Facebook, LinkedIn, WhatsApp, Discord, etc.) -->
-    <meta property="og:title" content="CubingTools.de Average Calculator" />
-    <meta property="og:description" content="Track your solve times with a built-in timer or manual input, and instantly see whether your current average is on track to beat your official Personal Record. Use the timer, compare your practice performance to your WCA profile, and analyze what you need to hit your next PR." />
-    <meta property="og:image" content="/assets/average_logo.png" />
-    <meta property="og:image:alt" content="CubingTools.de Logo" />
-    <meta property="og:url" content="https://cubingtools.de/tools/average" />
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="en_US" />
-    
-    <!-- Twitter Card Metadata -->
-    <!-- We boycott Twitter/X -->
-  
-    <!-- Fallback Metadata -->
-    <meta name="robots" content="index, follow">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  
-    <!-- Structured Data (for Google) -->
-    <script type="application/ld+json">
-        {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "CubingTools.de Average Calculator",
-        "description": "Track your solve times with a built-in timer or manual input, and instantly see whether your current average is on track to beat your official Personal Record. Use the timer, compare your practice performance to your WCA profile, and analyze what you need to hit your next PR.",
-        "image": "https://cubingtools.de/assets/average_logo.png",
-        "url": "https://cubingtools.de/tools/average"
-        }
-    </script>
-  
-    <!-- CSS Stylesheets -->
-    <link rel="stylesheet" href="../../css/global.css">
-    <link rel="stylesheet" href="/css/average">
+        <!-- Open Graph Metadata (Facebook, LinkedIn, WhatsApp, Discord, etc.) -->
+        <meta property="og:title" content="CubingTools.de Average Calculator" />
+        <meta
+            property="og:description"
+            content="Track your solve times with a built-in timer or manual input, and instantly see whether your current average is on track to beat your official Personal Record. Use the timer, compare your practice performance to your WCA profile, and analyze what you need to hit your next PR."
+        />
+        <meta property="og:image" content="/assets/average_logo.png" />
+        <meta property="og:image:alt" content="CubingTools.de Logo" />
+        <meta property="og:url" content="https://cubingtools.de/tools/average" />
+        <meta property="og:type" content="website" />
+        <meta property="og:locale" content="en_US" />
 
-    <!-- JS Files -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-7FDCB5928P" defer></script>
-    <script src="https://cdn.cubing.net/v0/js/cubing/twisty" type="module"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
-    <script src="../../js/setupPage.js" defer></script>
-    <script src="/js/cubingCore.js" defer></script>
-    <script src="/js/average" defer></script>
-</head>
+        <!-- Twitter Card Metadata -->
+        <!-- We boycott Twitter/X -->
 
-<body>
-    <div class="container">
-        <nav id="navbar"></nav>
+        <!-- Fallback Metadata -->
+        <meta name="robots" content="index, follow" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 
-        <div id="sidebar">
-            <h2>Tools</h2>
+        <!-- Structured Data (for Google) -->
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                "name": "CubingTools.de Average Calculator",
+                "description": "Track your solve times with a built-in timer or manual input, and instantly see whether your current average is on track to beat your official Personal Record. Use the timer, compare your practice performance to your WCA profile, and analyze what you need to hit your next PR.",
+                "image": "https://cubingtools.de/assets/average_logo.png",
+                "url": "https://cubingtools.de/tools/average"
+            }
+        </script>
+
+        <!-- CSS Stylesheets -->
+        <link rel="stylesheet" href="../../css/global.css" />
+        <link rel="stylesheet" href="/css/average" />
+
+        <!-- JS Files -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-7FDCB5928P" defer></script>
+        <script src="https://cdn.cubing.net/v0/js/cubing/twisty" type="module"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+        <script src="../../js/setupPage.js" defer></script>
+        <script src="/js/cubingCore.js" defer></script>
+        <script src="/js/average" defer></script>
+    </head>
+
+    <body>
+        <div class="container">
+            <nav id="navbar"></nav>
+
+            <div id="sidebar">
+                <h2>Tools</h2>
+            </div>
+
+            <main>
+                <div class="compsim-toolbar">
+                    <!-- Event picker pill (left) -->
+                    <div class="toolbar-event-pill">
+                        <div class="toolbar-event-icon" id="toolbarEventIcon">3</div>
+                        <select class="toolbar-event-select" id="timerEventSelect">
+                            <option value="333">3x3x3</option>
+                            <option value="222">2x2x2</option>
+                            <option value="444">4x4x4</option>
+                            <option value="555">5x5x5</option>
+                            <option value="666">6x6x6</option>
+                            <option value="777">7x7x7</option>
+                            <option value="333bf">3x3 BLD</option>
+                            <option value="333oh">3x3 OH</option>
+                            <option value="clock">Clock</option>
+                            <option value="fto">FTO</option>
+                            <option value="minx">Megaminx</option>
+                            <option value="pyram">Pyraminx</option>
+                            <option value="skewb">Skewb</option>
+                            <option value="sq1">Square-1</option>
+                            <option value="444bf">4x4 BLD</option>
+                            <option value="555bf">5x5 BLD</option>
+                        </select>
+                    </div>
+
+                    <!-- Solve dots counter -->
+                    <div class="toolbar-solve-counter" id="toolbarSolveCounter">
+                        <div class="solve-dots" id="toolbarSolveDots">
+                            <!-- dots injected by JS -->
+                        </div>
+                        <span id="toolbarSolveLabel">SOLVE 1</span>
+                    </div>
+
+                    <div class="toolbar-spacer"></div>
+
+                    <!-- Target pill -->
+                    <div class="toolbar-target-pill" id="toolbarTargetPill" style="display: none">
+                        <span class="toolbar-target-icon"><i class="fas fa-bullseye"></i></span>
+                        <span id="toolbarTargetValue">10.000</span>
+                    </div>
+
+                    <!-- Zen mode button -->
+                    <button class="toolbar-zen-btn" id="zenModeBtn" title="Zen mode">
+                        <i class="fas fa-yin-yang"></i>
+                    </button>
+                </div>
+
+                <!-- Sub-navbar -->
+                <div class="sub-navbar">
+                    <div class="sub-navbar-track">
+                        <div class="sub-navbar-indicator" id="subNavIndicator"></div>
+                        <button class="sub-navbar-tab active" data-tab="timer">Timer</button>
+                        <button class="sub-navbar-tab" data-tab="stats">Stats</button>
+                        <button class="sub-navbar-tab" data-tab="comp">Comp</button>
+                        <button class="sub-navbar-tab" data-tab="settings">Settings</button>
+                    </div>
+                </div>
+
+                <!-- Timer Page -->
+                <div class="page-view active" id="page-timer">
+                    <!-- Hidden controls (synced from settings) -->
+                    <div style="display: none">
+                        <select id="event-type">
+                            <option value="333">3x3x3</option>
+                            <option value="222">2x2x2</option>
+                            <option value="444">4x4x4</option>
+                            <option value="555">5x5x5</option>
+                            <option value="666">6x6x6</option>
+                            <option value="777">7x7x7</option>
+                            <option value="333bf">3x3 BLD</option>
+                            <option value="333oh">3x3 OH</option>
+                            <option value="clock">Clock</option>
+                            <option value="fto">FTO</option>
+                            <option value="minx">Megaminx</option>
+                            <option value="pyram">Pyraminx</option>
+                            <option value="skewb">Skewb</option>
+                            <option value="sq1">Square-1</option>
+                            <option value="444bf">4x4 BLD</option>
+                            <option value="555bf">5x5 BLD</option>
+                        </select>
+                        <input type="text" id="wca" />
+                        <input type="text" id="target" />
+                        <input type="checkbox" checked id="usePrTarget" />
+                        <button id="modeInput"></button>
+                        <button id="modeTimer"></button>
+                    </div>
+
+                    <!-- Layout grid: main area -->
+                    <div class="layout">
+                        <!-- Main area -->
+                        <section class="timer-area">
+                            <!-- Scramble display -->
+                            <div class="scramble-container">
+                                <p class="scramble-text" id="scrambleText">Loading scramble...</p>
+                                <button class="icon-btn" id="newScrambleBtn" title="New scramble">
+                                    ↻
+                                </button>
+                            </div>
+
+                            <!-- Manual input (default) -->
+                            <div id="inputMode">
+                                <input type="text" id="timeInput" placeholder="0.00" autofocus />
+                            </div>
+
+                            <!-- Timer mode (hidden by default) -->
+                            <div id="timerMode" hidden>
+                                <div class="inspection-badge" id="inspectionBadge" hidden>
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="timer-display" id="timerDisplay">0.00</div>
+                                <div class="inspection-hint" id="inspectionHint" hidden>
+                                    Hold to start solve
+                                </div>
+                                <button
+                                    class="cancel-inspection-btn"
+                                    id="cancelInspectionBtn"
+                                    hidden
+                                >
+                                    ✕ Cancel
+                                </button>
+                            </div>
+
+                            <!-- Mobile inline solve result (auto-shows after each solve) -->
+                            <div class="mobile-penalty-sheet" id="mobilePenaltySheet" hidden>
+                                <span class="penalty-sheet-label">Last solve</span>
+                                <div class="penalty-sheet-time" id="penaltySheetTime">0.00</div>
+                                <div class="penalty-sheet-buttons" id="penaltySheetButtons">
+                                    <button
+                                        class="penalty-btn confirm"
+                                        id="penaltyOk"
+                                        title="No penalty"
+                                    >
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="penalty-btn plus2" id="penaltyPlus2" title="+2">
+                                        +
+                                    </button>
+                                    <button class="penalty-btn dnf" id="penaltyDnf" title="DNF">
+                                        x
+                                    </button>
+                                    <button class="penalty-btn edit" id="penaltyEdit" title="Edit">
+                                        <i class="fas fa-pen"></i>
+                                    </button>
+                                    <button
+                                        class="penalty-btn delete"
+                                        id="penaltyDelete"
+                                        title="Delete"
+                                    >
+                                        <i class="fas fa-times-circle"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Bottom row: scramble drawing + solves + stats -->
+                    <div class="bottom-row">
+                        <div class="scramble-box" id="scrambleDrawing">
+                            <twisty-player
+                                id="scrambleViewer"
+                                visualization="2D"
+                                control-panel="none"
+                                background="none"
+                                hint-facelets="none"
+                                puzzle="3x3x3"
+                            ></twisty-player>
+                        </div>
+                        <aside id="solves-list" class="bottom-solves">
+                            <div class="solves-header">
+                                <h3>Solves</h3>
+                                <button
+                                    class="icon-btn"
+                                    id="undoBtn"
+                                    title="Undo last solve"
+                                    disabled
+                                >
+                                    ↩
+                                </button>
+                            </div>
+                            <div id="currentTimes" class="time-list"></div>
+                        </aside>
+                        <div class="stats-box">
+                            <div class="stats">
+                                <div class="stat-card during-average" id="card-mean">
+                                    <div class="stat-heading">
+                                        <span class="stat-icon" aria-hidden="true"
+                                            ><i class="fas fa-chart-line"></i
+                                        ></span>
+                                        <span
+                                            class="stat-label"
+                                            title="The average of all solves entered so far."
+                                            >Mean</span
+                                        >
+                                    </div>
+                                    <span class="stat-value" id="mean">0.00</span>
+                                    <span class="stat-hint">All solves</span>
+                                </div>
+                                <div class="stat-card during-average" id="card-bpa">
+                                    <div class="stat-heading">
+                                        <span class="stat-icon" aria-hidden="true"
+                                            ><i class="fas fa-arrow-down"></i
+                                        ></span>
+                                        <span
+                                            class="stat-label"
+                                            title="The best average you can still achieve with the remaining solve or solves."
+                                            >Best case</span
+                                        >
+                                    </div>
+                                    <span class="stat-value" id="bpa">-</span>
+                                    <span class="stat-prob stat-probability" id="bpa-prob"></span>
+                                    <span class="stat-hint">Lowest possible average</span>
+                                </div>
+                                <div class="stat-card during-average" id="card-wpa">
+                                    <div class="stat-heading">
+                                        <span class="stat-icon" aria-hidden="true"
+                                            ><i class="fas fa-arrow-up"></i
+                                        ></span>
+                                        <span
+                                            class="stat-label"
+                                            title="The worst average you can still finish with."
+                                            >Worst case</span
+                                        >
+                                    </div>
+                                    <span class="stat-value" id="wpa">-</span>
+                                    <span class="stat-prob stat-probability" id="wpa-prob"></span>
+                                    <span class="stat-hint">Highest possible average</span>
+                                </div>
+                                <div class="stat-card during-average" id="card-mla">
+                                    <div class="stat-heading">
+                                        <span class="stat-icon" aria-hidden="true"
+                                            ><i class="fas fa-lightbulb"></i
+                                        ></span>
+                                        <span
+                                            class="stat-label"
+                                            title="An estimate based on your past solve history."
+                                            >Likely</span
+                                        >
+                                    </div>
+                                    <span class="stat-value" id="mla">-</span>
+                                    <span class="stat-prob" id="mla-solve"></span>
+                                    <span class="stat-hint">From your history</span>
+                                </div>
+                                <div class="stat-card during-average" id="card-tft">
+                                    <div class="stat-heading">
+                                        <span class="stat-icon" aria-hidden="true"
+                                            ><i class="fas fa-bullseye"></i
+                                        ></span>
+                                        <span
+                                            class="stat-label"
+                                            title="The next solve time needed to reach your target average."
+                                            >Target</span
+                                        >
+                                    </div>
+                                    <span class="stat-value" id="tft">–</span>
+                                    <span class="stat-hint">Next solve time</span>
+                                </div>
+                                <div class="stat-card after-average">
+                                    <div class="stat-heading">
+                                        <span class="stat-icon" aria-hidden="true"
+                                            ><i class="fas fa-trophy"></i
+                                        ></span>
+                                        <span
+                                            class="stat-label"
+                                            title="Your completed average for this round."
+                                            >Average</span
+                                        >
+                                    </div>
+                                    <span class="stat-value" id="average">–</span>
+                                    <span class="stat-hint">Round result</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /page-timer -->
+
+                <!-- Stats Page -->
+                <div class="page-view" id="page-stats">
+                    <div class="stats-page-content">
+                        <div class="session-overview">
+                            <div class="stat-card">
+                                <span class="stat-icon" aria-hidden="true"
+                                    ><i class="fas fa-trophy"></i
+                                ></span>
+                                <span class="stat-label">Best recorded average</span>
+                                <span class="stat-value" id="sessionBest">-</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-icon" aria-hidden="true"
+                                    ><i class="fas fa-chart-bar"></i
+                                ></span>
+                                <span class="stat-label">Average of averages</span>
+                                <span class="stat-value" id="sessionAvg">-</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-icon" aria-hidden="true"
+                                    ><i class="fas fa-layer-group"></i
+                                ></span>
+                                <span class="stat-label">Completed averages</span>
+                                <span class="stat-value" id="sessionCount">0</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-icon" aria-hidden="true"
+                                    ><i class="fas fa-trash-alt"></i
+                                ></span>
+                                <span class="stat-label">Solves Deleted</span>
+                                <span class="stat-value" id="deleteStatShame">0</span>
+                            </div>
+                        </div>
+                        <div class="analyze-row">
+                            <a
+                                id="analyzeBtn"
+                                class="modal-btn confirm"
+                                href="/tools/globalCalc?source=average&event=333"
+                                >Analyze in Global Calculator</a
+                            >
+                        </div>
+                        <div class="stats-charts-section" id="statsChartsSection">
+                            <div class="stats-chart-controls">
+                                <div class="stats-chart-labels">
+                                    <span class="stats-chart-legend-dot avg-dot"></span>
+                                    <span class="stats-chart-legend-label" id="statsLegendAvgLabel"
+                                        >Averages</span
+                                    >
+                                    <span
+                                        class="stats-chart-legend-dot insp-dot"
+                                        id="statsLegendInspDot"
+                                        hidden
+                                    ></span>
+                                    <span
+                                        class="stats-chart-legend-label"
+                                        id="statsLegendInspLabel"
+                                        hidden
+                                        >Inspection</span
+                                    >
+                                </div>
+                                <div class="stats-slider-row">
+                                    <span class="stats-slider-label"
+                                        >Last <strong id="statsSliderVal">30</strong></span
+                                    >
+                                    <input
+                                        type="range"
+                                        class="stats-slider"
+                                        id="statsHistorySlider"
+                                        min="5"
+                                        max="200"
+                                        value="30"
+                                    />
+                                </div>
+                            </div>
+                            <div class="stats-chart-wrap" id="statsAvgChartWrap">
+                                <canvas id="statsAvgChart"></canvas>
+                            </div>
+                            <div class="stats-chart-wrap" id="statsInspChartWrap" hidden>
+                                <canvas id="statsInspChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="averages-section">
+                            <div class="averages-header">
+                                <div class="mode-toggle stats-view-toggle">
+                                    <button class="mode-btn active" id="statsViewAverages">
+                                        Averages
+                                    </button>
+                                    <button class="mode-btn" id="statsViewSolves">Solves</button>
+                                </div>
+                                <div class="averages-actions">
+                                    <button
+                                        class="icon-btn"
+                                        id="clearAllBtn"
+                                        title="Clear all averages"
+                                    >
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="averages-empty" id="averagesEmpty">
+                                <p>No averages yet.</p>
+                                <p class="hint">
+                                    Complete <span id="solveCountHint">5</span> solves to record an
+                                    average.
+                                </p>
+                            </div>
+                            <ul id="tagContainer"></ul>
+                            <ul id="solvesContainer" style="display: none"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Competition Page -->
+                <div class="page-view" id="page-comp">
+                    <div class="comp-page-content">
+                        <!-- WCA ID + Clear -->
+                        <div class="comp-header-row">
+                            <div class="comp-wca-field">
+                                <label class="comp-field-label" for="compWcaInput">WCA ID</label>
+                                <input
+                                    type="text"
+                                    id="compWcaInput"
+                                    class="settings-input comp-wca-input"
+                                    maxlength="10"
+                                    placeholder="e.g. 2023KLIN02"
+                                    autocomplete="off"
+                                    spellcheck="false"
+                                />
+                            </div>
+                            <button class="settings-btn danger" id="compClearBtn">Clear</button>
+                        </div>
+
+                        <!-- Solve input rows (rendered by JS) -->
+                        <div class="comp-solves-section">
+                            <div id="compSolvesList" class="comp-solves-list">
+                                <!-- dynamically rendered -->
+                            </div>
+                        </div>
+
+                        <!-- Stats -->
+                        <div class="comp-stats-section">
+                            <div class="stats">
+                                <div class="stat-card comp-during-average" id="comp-card-mean">
+                                    <div class="stat-heading">
+                                        <span class="stat-icon" aria-hidden="true"
+                                            ><i class="fas fa-chart-line"></i
+                                        ></span>
+                                        <span
+                                            class="stat-label"
+                                            title="The average of all solves entered so far."
+                                            >Mean</span
+                                        >
+                                    </div>
+                                    <span class="stat-value" id="comp-mean">–</span>
+                                    <span class="stat-hint">All solves</span>
+                                </div>
+                                <div class="stat-card comp-during-average" id="comp-card-bpa">
+                                    <div class="stat-heading">
+                                        <span class="stat-icon" aria-hidden="true"
+                                            ><i class="fas fa-arrow-down"></i
+                                        ></span>
+                                        <span
+                                            class="stat-label"
+                                            title="The best average you can still achieve with the remaining solve or solves."
+                                            >Best case</span
+                                        >
+                                    </div>
+                                    <span class="stat-value" id="comp-bpa">–</span>
+                                    <span class="stat-hint">Lowest possible average</span>
+                                </div>
+                                <div class="stat-card comp-during-average" id="comp-card-wpa">
+                                    <div class="stat-heading">
+                                        <span class="stat-icon" aria-hidden="true"
+                                            ><i class="fas fa-arrow-up"></i
+                                        ></span>
+                                        <span
+                                            class="stat-label"
+                                            title="The worst average you can still finish with."
+                                            >Worst case</span
+                                        >
+                                    </div>
+                                    <span class="stat-value" id="comp-wpa">–</span>
+                                    <span class="stat-hint">Highest possible average</span>
+                                </div>
+                                <div class="stat-card comp-during-average" id="comp-card-mla">
+                                    <div class="stat-heading">
+                                        <span class="stat-icon" aria-hidden="true"
+                                            ><i class="fas fa-lightbulb"></i
+                                        ></span>
+                                        <span
+                                            class="stat-label"
+                                            title="An estimate based on your past solve history."
+                                            >Likely</span
+                                        >
+                                    </div>
+                                    <span class="stat-value" id="comp-mla">–</span>
+                                    <span class="stat-prob" id="comp-mla-solve"></span>
+                                    <span class="stat-hint">From your history</span>
+                                </div>
+                                <div class="stat-card comp-during-average" id="comp-card-tft">
+                                    <div class="stat-heading">
+                                        <span class="stat-icon" aria-hidden="true"
+                                            ><i class="fas fa-bullseye"></i
+                                        ></span>
+                                        <span
+                                            class="stat-label"
+                                            title="The next solve time needed to reach your target average."
+                                            >Target</span
+                                        >
+                                    </div>
+                                    <span class="stat-value" id="comp-tft">–</span>
+                                    <span class="stat-hint">Next solve time</span>
+                                </div>
+                                <div class="stat-card comp-after-average" id="comp-card-average">
+                                    <div class="stat-heading">
+                                        <span class="stat-icon" aria-hidden="true"
+                                            ><i class="fas fa-trophy"></i
+                                        ></span>
+                                        <span
+                                            class="stat-label"
+                                            title="Your completed average for this round."
+                                            >Average</span
+                                        >
+                                    </div>
+                                    <span class="stat-value" id="comp-average">–</span>
+                                    <span class="stat-hint">Round result</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /page-comp -->
+
+                <!-- Settings Page -->
+                <div class="page-view" id="page-settings">
+                    <div class="settings-page">
+                        <div class="settings-section">
+                            <h3 class="settings-section-title">Timer</h3>
+                            <div class="settings-row">
+                                <div class="settings-row-label">
+                                    <span class="settings-label">Input Mode</span>
+                                    <span class="settings-desc"
+                                        >Choose between typing times or using the stopwatch</span
+                                    >
+                                </div>
+                                <div class="mode-toggle settings-mode-toggle">
+                                    <button
+                                        class="mode-btn active"
+                                        id="settingsModeInput"
+                                        title="Manual input"
+                                    >
+                                        ⌨ Type
+                                    </button>
+                                    <button
+                                        class="mode-btn"
+                                        id="settingsModeTimer"
+                                        title="Stopwatch timer"
+                                    >
+                                        ⏱ Timer
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="settings-row">
+                                <div class="settings-row-label">
+                                    <span class="settings-label">Hold Duration</span>
+                                    <span class="settings-desc"
+                                        >Time to hold Space before the timer is ready (ms)</span
+                                    >
+                                </div>
+                                <input
+                                    type="number"
+                                    class="settings-input"
+                                    id="settingsHoldDuration"
+                                    value="300"
+                                    min="0"
+                                    max="2000"
+                                    step="50"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <h3 class="settings-section-title">Inspection</h3>
+                            <div class="settings-row">
+                                <div class="settings-row-label">
+                                    <span class="settings-label">Enable Inspection</span>
+                                    <span class="settings-desc"
+                                        >Show an inspection countdown before each solve (timer mode
+                                        only)</span
+                                    >
+                                </div>
+                                <label class="settings-toggle">
+                                    <input type="checkbox" id="settingsInspectionEnabled" />
+                                    <span class="settings-toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div id="inspectionSubSettings" style="display: none">
+                                <div class="settings-row">
+                                    <div class="settings-row-label">
+                                        <span class="settings-label">Events</span>
+                                        <span class="settings-desc"
+                                            >Which events use inspection</span
+                                        >
+                                    </div>
+                                    <div class="mode-toggle settings-mode-toggle">
+                                        <button
+                                            class="mode-btn active"
+                                            id="settingsInspectionEventsAll"
+                                        >
+                                            All events
+                                        </button>
+                                        <button
+                                            class="mode-btn"
+                                            id="settingsInspectionEventsNotBlind"
+                                        >
+                                            Not blind
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="settings-row">
+                                    <div class="settings-row-label">
+                                        <span class="settings-label">Inspection Type</span>
+                                        <span class="settings-desc"
+                                            >Normal WCA inspection (15s) or unlimited time</span
+                                        >
+                                    </div>
+                                    <div class="mode-toggle settings-mode-toggle">
+                                        <button
+                                            class="mode-btn active"
+                                            id="settingsInspectionNormal"
+                                        >
+                                            Normal (15s)
+                                        </button>
+                                        <button class="mode-btn" id="settingsInspectionInfinite">
+                                            Infinite
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <h3 class="settings-section-title">Event &amp; Target</h3>
+                            <div class="settings-row">
+                                <div class="settings-row-label">
+                                    <span class="settings-label">Event</span>
+                                    <span class="settings-desc"
+                                        >Puzzle type for scrambles and averages</span
+                                    >
+                                </div>
+                                <select class="settings-input" id="settingsEvent">
+                                    <option value="333">3x3x3</option>
+                                    <option value="222">2x2x2</option>
+                                    <option value="444">4x4x4</option>
+                                    <option value="555">5x5x5</option>
+                                    <option value="666">6x6x6</option>
+                                    <option value="777">7x7x7</option>
+                                    <option value="333bf">3x3 BLD</option>
+                                    <option value="333oh">3x3 OH</option>
+                                    <option value="clock">Clock</option>
+                                    <option value="fto">FTO</option>
+                                    <option value="minx">Megaminx</option>
+                                    <option value="pyram">Pyraminx</option>
+                                    <option value="skewb">Skewb</option>
+                                    <option value="sq1">Square-1</option>
+                                    <option value="444bf">4x4 BLD</option>
+                                    <option value="555bf">5x5 BLD</option>
+                                </select>
+                            </div>
+                            <div class="settings-row">
+                                <div class="settings-row-label">
+                                    <span class="settings-label">WCA ID</span>
+                                    <span class="settings-desc"
+                                        >Link your WCA profile for PR comparisons</span
+                                    >
+                                </div>
+                                <input
+                                    type="text"
+                                    class="settings-input"
+                                    id="settingsWca"
+                                    maxlength="10"
+                                    placeholder="e.g. 2023KLIN02"
+                                />
+                            </div>
+                            <div class="settings-row">
+                                <div class="settings-row-label">
+                                    <span class="settings-label">Target Time</span>
+                                    <span class="settings-desc">Goal time for TFT calculation</span>
+                                </div>
+                                <input
+                                    type="text"
+                                    class="settings-input"
+                                    id="settingsTarget"
+                                    placeholder="0.00"
+                                />
+                            </div>
+                            <div class="settings-row">
+                                <div class="settings-row-label">
+                                    <span class="settings-label">Use PR as Target</span>
+                                    <span class="settings-desc"
+                                        >Automatically set your PR as the target</span
+                                    >
+                                </div>
+                                <label class="settings-toggle">
+                                    <input type="checkbox" id="settingsUsePr" />
+                                    <span class="settings-toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="settings-row">
+                                <div class="settings-row-label">
+                                    <span class="settings-label">Goal Mode</span>
+                                    <span class="settings-desc"
+                                        >Auto-calculate a gradual target toward your long-term
+                                        goal</span
+                                    >
+                                </div>
+                                <label class="settings-toggle">
+                                    <input type="checkbox" id="settingsGoalMode" />
+                                    <span class="settings-toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div id="goalSubSettings" style="display: none">
+                                <div class="settings-row settings-sub-row">
+                                    <div class="settings-row-label">
+                                        <span class="settings-label">Long-Term Goal</span>
+                                        <span class="settings-desc"
+                                            >The ultimate time you're working toward</span
+                                        >
+                                    </div>
+                                    <input
+                                        type="text"
+                                        class="settings-input"
+                                        id="settingsGoalTime"
+                                        placeholder="0.00"
+                                    />
+                                </div>
+                                <div class="settings-row settings-sub-row">
+                                    <div class="settings-row-label">
+                                        <span class="settings-label">Auto Target</span>
+                                        <span class="settings-desc"
+                                            >Calculated step toward your goal based on recent
+                                            performance</span
+                                        >
+                                    </div>
+                                    <span class="goal-auto-target-value" id="goalAutoTargetDisplay"
+                                        >–</span
+                                    >
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <h3 class="settings-section-title">Stats Display</h3>
+                            <div class="settings-row">
+                                <div class="settings-row-label">
+                                    <span class="settings-label">Show Mean</span>
+                                    <span class="settings-desc"
+                                        >Display the mean of current solves</span
+                                    >
+                                </div>
+                                <label class="settings-toggle">
+                                    <input type="checkbox" id="settingsShowMean" checked />
+                                    <span class="settings-toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="settings-row">
+                                <div class="settings-row-label">
+                                    <span class="settings-label">Show BPA</span>
+                                    <span class="settings-desc">Best Possible Average</span>
+                                </div>
+                                <label class="settings-toggle">
+                                    <input type="checkbox" id="settingsShowBpa" checked />
+                                    <span class="settings-toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="settings-row">
+                                <div class="settings-row-label">
+                                    <span class="settings-label">Show WPA</span>
+                                    <span class="settings-desc">Worst Possible Average</span>
+                                </div>
+                                <label class="settings-toggle">
+                                    <input type="checkbox" id="settingsShowWpa" checked />
+                                    <span class="settings-toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="settings-row">
+                                <div class="settings-row-label">
+                                    <span class="settings-label">Show Most Likely</span>
+                                    <span class="settings-desc"
+                                        >Predicted average based on your solve history</span
+                                    >
+                                </div>
+                                <label class="settings-toggle">
+                                    <input type="checkbox" id="settingsShowMla" checked />
+                                    <span class="settings-toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="settings-row">
+                                <div class="settings-row-label">
+                                    <span class="settings-label">Target Nudge Factor</span>
+                                    <span class="settings-desc"
+                                        >When Most Likely is within 1σ of target, use this many σ
+                                        faster as the hypothetical solve</span
+                                    >
+                                </div>
+                                <input
+                                    type="number"
+                                    class="settings-input"
+                                    id="settingsMlaFactor"
+                                    min="0.1"
+                                    max="5"
+                                    step="0.1"
+                                    value="1.5"
+                                />
+                            </div>
+                            <div class="settings-row">
+                                <div class="settings-row-label">
+                                    <span class="settings-label">Show For Target</span>
+                                    <span class="settings-desc"
+                                        >Time needed on the last solve to hit your target</span
+                                    >
+                                </div>
+                                <label class="settings-toggle">
+                                    <input type="checkbox" id="settingsShowTft" checked />
+                                    <span class="settings-toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="settings-row">
+                                <div class="settings-row-label">
+                                    <span class="settings-label">Show PR Pills</span>
+                                    <span class="settings-desc"
+                                        >PR rank badges on BPA, WPA and Most Likely</span
+                                    >
+                                </div>
+                                <label class="settings-toggle">
+                                    <input type="checkbox" id="settingsShowPrPills" checked />
+                                    <span class="settings-toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="settings-row">
+                                <div class="settings-row-label">
+                                    <span class="settings-label">Show Likelihood Pills</span>
+                                    <span class="settings-desc"
+                                        >Probability badges on BPA and WPA</span
+                                    >
+                                </div>
+                                <label class="settings-toggle">
+                                    <input type="checkbox" id="settingsShowProbPills" checked />
+                                    <span class="settings-toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <h3 class="settings-section-title">Session</h3>
+                            <div class="settings-row">
+                                <div class="settings-row-label">
+                                    <span class="settings-label">Clear All Averages</span>
+                                    <span class="settings-desc"
+                                        >Remove all saved averages for the current event</span
+                                    >
+                                </div>
+                                <button class="settings-btn danger" id="settingsClearAll">
+                                    Clear
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /page-settings -->
+
+                <!-- Confirm popup -->
+                <div class="edit-modal-backdrop" id="confirmPopup" hidden>
+                    <div class="edit-modal">
+                        <h3 id="confirmPopupTitle">Are you sure?</h3>
+                        <p
+                            id="confirmPopupMessage"
+                            style="margin: 0 0 16px; color: #a1a1aa; font-size: 14px"
+                        ></p>
+                        <div class="edit-modal-actions">
+                            <button class="modal-btn cancel" id="confirmPopupCancel">Cancel</button>
+                            <button class="modal-btn confirm" id="confirmPopupConfirm">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit modal -->
+                <div class="edit-modal-backdrop" id="editModal" hidden>
+                    <div class="edit-modal">
+                        <h3>Edit Time</h3>
+                        <input type="text" id="editTimeInput" placeholder="0.00" />
+                        <div class="edit-modal-actions">
+                            <button class="modal-btn cancel" id="editCancel">Cancel</button>
+                            <button class="modal-btn confirm" id="editConfirm">Save</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress popup -->
+                <div class="progress-popup-backdrop" id="progressPopup" hidden>
+                    <div class="progress-popup">
+                        <h3 id="progressPopupTitle">Current Solves</h3>
+                        <div id="progressPopupContent" class="progress-popup-solves"></div>
+                        <button class="modal-btn cancel" id="progressPopupClose">Close</button>
+                    </div>
+                </div>
+
+                <!-- Average detail popup -->
+                <div class="avg-detail-backdrop" id="avgDetailPopup" hidden>
+                    <div class="avg-detail-popup">
+                        <div class="avg-detail-header">
+                            <h3 id="avgDetailTitle">Average</h3>
+                            <button class="avg-detail-close" id="avgDetailClose">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="avg-detail-summary">
+                            <div class="avg-detail-time" id="avgDetailTime">-</div>
+                            <div class="avg-detail-rank" id="avgDetailRank"></div>
+                        </div>
+                        <div class="avg-detail-solves" id="avgDetailSolves"></div>
+                        <div class="avg-detail-actions">
+                            <button class="modal-btn cancel" id="avgDetailShareBtn">
+                                <i class="fas fa-share-alt"></i> Share
+                            </button>
+                            <button class="modal-btn cancel" id="avgDetailDeleteBtn">
+                                <i class="fas fa-trash-alt"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Scramble fullscreen popup -->
+                <div class="scramble-fullscreen-backdrop" id="scrambleFullscreen" hidden>
+                    <div class="scramble-fullscreen-popup">
+                        <p class="scramble-fullscreen-text" id="scrambleFullscreenText"></p>
+                        <twisty-player
+                            id="bigScrambleViewer"
+                            visualization="2D"
+                            control-panel="none"
+                            background="none"
+                            hint-facelets="none"
+                            puzzle="3x3x3"
+                        ></twisty-player>
+                        <button class="modal-btn cancel" id="scrambleFullscreenClose">Close</button>
+                    </div>
+                </div>
+            </main>
+
+            <footer id="footer"></footer>
         </div>
-
-        <main>
-            <div class="compsim-toolbar">
- 
-                <!-- Event picker pill (left) -->
-                <div class="toolbar-event-pill">
-                  <div class="toolbar-event-icon" id="toolbarEventIcon">3</div>
-                  <select class="toolbar-event-select" id="timerEventSelect">
-                    <option value="333">3x3x3</option>
-                    <option value="222">2x2x2</option>
-                    <option value="444">4x4x4</option>
-                    <option value="555">5x5x5</option>
-                    <option value="666">6x6x6</option>
-                    <option value="777">7x7x7</option>
-                    <option value="333bf">3x3 BLD</option>
-                    <option value="333oh">3x3 OH</option>
-                    <option value="clock">Clock</option>
-                    <option value="fto">FTO</option>
-                    <option value="minx">Megaminx</option>
-                    <option value="pyram">Pyraminx</option>
-                    <option value="skewb">Skewb</option>
-                    <option value="sq1">Square-1</option>
-                    <option value="444bf">4x4 BLD</option>
-                    <option value="555bf">5x5 BLD</option>
-                  </select>
-                </div>
-               
-                <!-- Solve dots counter -->
-                <div class="toolbar-solve-counter" id="toolbarSolveCounter">
-                  <div class="solve-dots" id="toolbarSolveDots">
-                    <!-- dots injected by JS -->
-                  </div>
-                  <span id="toolbarSolveLabel">SOLVE 1</span>
-                </div>
-               
-                <div class="toolbar-spacer"></div>
-               
-                <!-- Target pill -->
-                <div class="toolbar-target-pill" id="toolbarTargetPill" style="display:none">
-                  <span class="toolbar-target-icon"><i class="fas fa-bullseye"></i></span>
-                  <span id="toolbarTargetValue">10.000</span>
-                </div>
-               
-                <!-- Zen mode button -->
-                <button class="toolbar-zen-btn" id="zenModeBtn" title="Zen mode"><i class="fas fa-yin-yang"></i></button>
-               
-              </div>
-
-            <!-- Sub-navbar -->
-            <div class="sub-navbar">
-                <div class="sub-navbar-track">
-                    <div class="sub-navbar-indicator" id="subNavIndicator"></div>
-                    <button class="sub-navbar-tab active" data-tab="timer">Timer</button>
-                    <button class="sub-navbar-tab" data-tab="stats">Stats</button>
-                    <button class="sub-navbar-tab" data-tab="comp">Comp</button>
-                    <button class="sub-navbar-tab" data-tab="settings">Settings</button>
-                </div>
-            </div>
-
-            <!-- Timer Page -->
-            <div class="page-view active" id="page-timer">
-
-            <!-- Hidden controls (synced from settings) -->
-            <div style="display:none">
-                <select id="event-type">
-                    <option value="333">3x3x3</option>
-                    <option value="222">2x2x2</option>
-                    <option value="444">4x4x4</option>
-                    <option value="555">5x5x5</option>
-                    <option value="666">6x6x6</option>
-                    <option value="777">7x7x7</option>
-                    <option value="333bf">3x3 BLD</option>
-                    <option value="333oh">3x3 OH</option>
-                    <option value="clock">Clock</option>
-                    <option value="fto">FTO</option>
-                    <option value="minx">Megaminx</option>
-                    <option value="pyram">Pyraminx</option>
-                    <option value="skewb">Skewb</option>
-                    <option value="sq1">Square-1</option>
-                    <option value="444bf">4x4 BLD</option>
-                    <option value="555bf">5x5 BLD</option>
-                </select>
-                <input type="text" id="wca" />
-                <input type="text" id="target" />
-                <input type="checkbox" checked id="usePrTarget" />
-                <button id="modeInput"></button>
-                <button id="modeTimer"></button>
-            </div>
-
-            <!-- Layout grid: main area -->
-            <div class="layout">
-                <!-- Main area -->
-                <section class="timer-area">
-                    <!-- Scramble display -->
-                    <div class="scramble-container">
-                        <p class="scramble-text" id="scrambleText">Loading scramble...</p>
-                        <button class="icon-btn" id="newScrambleBtn" title="New scramble">↻</button>
-                    </div>
-
-                    <!-- Manual input (default) -->
-                    <div id="inputMode">
-                        <input type="text" id="timeInput" placeholder="0.00" autofocus />
-                    </div>
-
-                    <!-- Timer mode (hidden by default) -->
-                    <div id="timerMode" hidden>
-                        <div class="inspection-badge" id="inspectionBadge" hidden>
-                            <i class="fas fa-clock"></i>
-                        </div>
-                        <div class="timer-display" id="timerDisplay">0.00</div>
-                        <div class="inspection-hint" id="inspectionHint" hidden>Hold to start solve</div>
-                        <button class="cancel-inspection-btn" id="cancelInspectionBtn" hidden>✕ Cancel</button>
-                    </div>
-
-                    <!-- Mobile inline solve result (auto-shows after each solve) -->
-                    <div class="mobile-penalty-sheet" id="mobilePenaltySheet" hidden>
-                        <span class="penalty-sheet-label">Last solve</span>
-                        <div class="penalty-sheet-time" id="penaltySheetTime">0.00</div>
-                        <div class="penalty-sheet-buttons" id="penaltySheetButtons">
-                            <button class="penalty-btn confirm" id="penaltyOk" title="No penalty"><i class="fas fa-check"></i></button>
-                            <button class="penalty-btn plus2" id="penaltyPlus2" title="+2">+</button>
-                            <button class="penalty-btn dnf" id="penaltyDnf" title="DNF">x</button>
-                            <button class="penalty-btn edit" id="penaltyEdit" title="Edit"><i class="fas fa-pen"></i></button>
-                            <button class="penalty-btn delete" id="penaltyDelete" title="Delete"><i class="fas fa-times-circle"></i></button>
-                        </div>
-                    </div>
-                </section>
-            </div>
-
-            <!-- Bottom row: scramble drawing + solves + stats -->
-            <div class="bottom-row">
-                <div class="scramble-box" id="scrambleDrawing">
-                    <twisty-player
-                        id="scrambleViewer"
-                        visualization="2D"
-                        control-panel="none"
-                        background="none"
-                        hint-facelets="none"
-                        puzzle="3x3x3"
-                    ></twisty-player>
-                </div>
-                <aside id="solves-list" class="bottom-solves">
-                    <div class="solves-header">
-                        <h3>Solves</h3>
-                        <button class="icon-btn" id="undoBtn" title="Undo last solve" disabled>↩</button>
-                    </div>
-                    <div id="currentTimes" class="time-list"></div>
-                </aside>
-                <div class="stats-box">
-                    <div class="stats">
-                        <div class="stat-card during-average" id="card-mean">
-                            <span class="stat-label">Mean</span>
-                            <span class="stat-value" id="mean">0.00</span>
-                        </div>
-                        <div class="stat-card during-average" id="card-bpa">
-                            <span class="stat-label" title="Best Possible Average">BPA</span>
-                            <span class="stat-value" id="bpa">-</span>
-                            <span class="stat-prob stat-probability" id="bpa-prob"></span>
-                        </div>
-                        <div class="stat-card during-average" id="card-wpa">
-                            <span class="stat-label" title="Worst Possible Average">WPA</span>
-                            <span class="stat-value" id="wpa">-</span>
-                            <span class="stat-prob stat-probability" id="wpa-prob"></span>
-                        </div>
-                        <div class="stat-card during-average" id="card-mla">
-                            <span class="stat-label" title="Most Likely Average">Most Likely</span>
-                            <span class="stat-value" id="mla">-</span>
-                            <span class="stat-prob" id="mla-solve"></span>
-                        </div>
-                        <div class="stat-card during-average" id="card-tft">
-                            <span class="stat-label" title="Time For Target">For Target</span>
-                            <span class="stat-value" id="tft">–</span>
-                        </div>
-                        <div class="stat-card after-average">
-                            <span class="stat-label" title="Average of N">Average</span>
-                            <span class="stat-value" id="average">–</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            </div><!-- /page-timer -->
-
-            <!-- Stats Page -->
-            <div class="page-view" id="page-stats">
-                <div class="stats-page-content">
-                    <div class="session-overview">
-                        <div class="stat-card">
-                            <span class="stat-label">Session Best</span>
-                            <span class="stat-value" id="sessionBest">-</span>
-                        </div>
-                        <div class="stat-card">
-                            <span class="stat-label">Session Avg</span>
-                            <span class="stat-value" id="sessionAvg">-</span>
-                        </div>
-                        <div class="stat-card">
-                            <span class="stat-label">Averages</span>
-                            <span class="stat-value" id="sessionCount">0</span>
-                        </div>
-                        <div class="stat-card">
-                            <span class="stat-label">Solves Deleted</span>
-                            <span class="stat-value" id="deleteStatShame">0</span>
-                        </div>
-                    </div>
-                    <div class="analyze-row">
-                        <a id="analyzeBtn" class="modal-btn confirm" href="/tools/globalCalc?source=average&event=333">Analyze in Global Calculator</a>
-                    </div>
-                    <div class="stats-charts-section" id="statsChartsSection">
-                        <div class="stats-chart-controls">
-                            <div class="stats-chart-labels">
-                                <span class="stats-chart-legend-dot avg-dot"></span>
-                                <span class="stats-chart-legend-label" id="statsLegendAvgLabel">Averages</span>
-                                <span class="stats-chart-legend-dot insp-dot" id="statsLegendInspDot" hidden></span>
-                                <span class="stats-chart-legend-label" id="statsLegendInspLabel" hidden>Inspection</span>
-                            </div>
-                            <div class="stats-slider-row">
-                                <span class="stats-slider-label">Last <strong id="statsSliderVal">30</strong></span>
-                                <input type="range" class="stats-slider" id="statsHistorySlider" min="5" max="200" value="30">
-                            </div>
-                        </div>
-                        <div class="stats-chart-wrap" id="statsAvgChartWrap">
-                            <canvas id="statsAvgChart"></canvas>
-                        </div>
-                        <div class="stats-chart-wrap" id="statsInspChartWrap" hidden>
-                            <canvas id="statsInspChart"></canvas>
-                        </div>
-                    </div>
-                    <div class="averages-section">
-                        <div class="averages-header">
-                            <div class="mode-toggle stats-view-toggle">
-                                <button class="mode-btn active" id="statsViewAverages">Averages</button>
-                                <button class="mode-btn" id="statsViewSolves">Solves</button>
-                            </div>
-                            <div class="averages-actions">
-                                <button class="icon-btn" id="clearAllBtn" title="Clear all averages"><i class="fas fa-trash-alt"></i></button>
-                            </div>
-                        </div>
-                        <div class="averages-empty" id="averagesEmpty">
-                            <p>No averages yet.</p>
-                            <p class="hint">Complete <span id="solveCountHint">5</span> solves to record an average.</p>
-                        </div>
-                        <ul id="tagContainer"></ul>
-                        <ul id="solvesContainer" style="display:none"></ul>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Competition Page -->
-            <div class="page-view" id="page-comp">
-                <div class="comp-page-content">
-
-                    <!-- WCA ID + Clear -->
-                    <div class="comp-header-row">
-                        <div class="comp-wca-field">
-                            <label class="comp-field-label" for="compWcaInput">WCA ID</label>
-                            <input type="text" id="compWcaInput" class="settings-input comp-wca-input"
-                                maxlength="10" placeholder="e.g. 2023KLIN02"
-                                autocomplete="off" spellcheck="false" />
-                        </div>
-                        <button class="settings-btn danger" id="compClearBtn">Clear</button>
-                    </div>
-
-                    <!-- Solve input rows (rendered by JS) -->
-                    <div class="comp-solves-section">
-                        <div id="compSolvesList" class="comp-solves-list">
-                            <!-- dynamically rendered -->
-                        </div>
-                    </div>
-
-                    <!-- Stats -->
-                    <div class="comp-stats-section">
-                        <div class="stats">
-                            <div class="stat-card comp-during-average" id="comp-card-mean">
-                                <span class="stat-label">Mean</span>
-                                <span class="stat-value" id="comp-mean">–</span>
-                            </div>
-                            <div class="stat-card comp-during-average" id="comp-card-bpa">
-                                <span class="stat-label" title="Best Possible Average">BPA</span>
-                                <span class="stat-value" id="comp-bpa">–</span>
-                            </div>
-                            <div class="stat-card comp-during-average" id="comp-card-wpa">
-                                <span class="stat-label" title="Worst Possible Average">WPA</span>
-                                <span class="stat-value" id="comp-wpa">–</span>
-                            </div>
-                            <div class="stat-card comp-during-average" id="comp-card-mla">
-                                <span class="stat-label" title="Most Likely Average">Most Likely</span>
-                                <span class="stat-value" id="comp-mla">–</span>
-                                <span class="stat-prob" id="comp-mla-solve"></span>
-                            </div>
-                            <div class="stat-card comp-during-average" id="comp-card-tft">
-                                <span class="stat-label" title="Time For Target">For Target</span>
-                                <span class="stat-value" id="comp-tft">–</span>
-                            </div>
-                            <div class="stat-card comp-after-average" id="comp-card-average">
-                                <span class="stat-label">Average</span>
-                                <span class="stat-value" id="comp-average">–</span>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-            </div><!-- /page-comp -->
-
-            <!-- Settings Page -->
-            <div class="page-view" id="page-settings">
-                <div class="settings-page">
-                    <div class="settings-section">
-                        <h3 class="settings-section-title">Timer</h3>
-                        <div class="settings-row">
-                            <div class="settings-row-label">
-                                <span class="settings-label">Input Mode</span>
-                                <span class="settings-desc">Choose between typing times or using the stopwatch</span>
-                            </div>
-                            <div class="mode-toggle settings-mode-toggle">
-                                <button class="mode-btn active" id="settingsModeInput" title="Manual input">⌨ Type</button>
-                                <button class="mode-btn" id="settingsModeTimer" title="Stopwatch timer">⏱ Timer</button>
-                            </div>
-                        </div>
-                        <div class="settings-row">
-                            <div class="settings-row-label">
-                                <span class="settings-label">Hold Duration</span>
-                                <span class="settings-desc">Time to hold Space before the timer is ready (ms)</span>
-                            </div>
-                            <input type="number" class="settings-input" id="settingsHoldDuration" value="300" min="0" max="2000" step="50" />
-                        </div>
-                    </div>
-
-                    <div class="settings-section">
-                        <h3 class="settings-section-title">Inspection</h3>
-                        <div class="settings-row">
-                            <div class="settings-row-label">
-                                <span class="settings-label">Enable Inspection</span>
-                                <span class="settings-desc">Show an inspection countdown before each solve (timer mode only)</span>
-                            </div>
-                            <label class="settings-toggle">
-                                <input type="checkbox" id="settingsInspectionEnabled" />
-                                <span class="settings-toggle-slider"></span>
-                            </label>
-                        </div>
-                        <div id="inspectionSubSettings" style="display:none">
-                            <div class="settings-row">
-                                <div class="settings-row-label">
-                                    <span class="settings-label">Events</span>
-                                    <span class="settings-desc">Which events use inspection</span>
-                                </div>
-                                <div class="mode-toggle settings-mode-toggle">
-                                    <button class="mode-btn active" id="settingsInspectionEventsAll">All events</button>
-                                    <button class="mode-btn" id="settingsInspectionEventsNotBlind">Not blind</button>
-                                </div>
-                            </div>
-                            <div class="settings-row">
-                                <div class="settings-row-label">
-                                    <span class="settings-label">Inspection Type</span>
-                                    <span class="settings-desc">Normal WCA inspection (15s) or unlimited time</span>
-                                </div>
-                                <div class="mode-toggle settings-mode-toggle">
-                                    <button class="mode-btn active" id="settingsInspectionNormal">Normal (15s)</button>
-                                    <button class="mode-btn" id="settingsInspectionInfinite">Infinite</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="settings-section">
-                        <h3 class="settings-section-title">Event &amp; Target</h3>                        <div class="settings-row">
-                            <div class="settings-row-label">
-                                <span class="settings-label">Event</span>
-                                <span class="settings-desc">Puzzle type for scrambles and averages</span>
-                            </div>
-                            <select class="settings-input" id="settingsEvent">
-                                <option value="333">3x3x3</option>
-                                <option value="222">2x2x2</option>
-                                <option value="444">4x4x4</option>
-                                <option value="555">5x5x5</option>
-                                <option value="666">6x6x6</option>
-                                <option value="777">7x7x7</option>
-                                <option value="333bf">3x3 BLD</option>
-                                <option value="333oh">3x3 OH</option>
-                                <option value="clock">Clock</option>
-                                <option value="fto">FTO</option>
-                                <option value="minx">Megaminx</option>
-                                <option value="pyram">Pyraminx</option>
-                                <option value="skewb">Skewb</option>
-                                <option value="sq1">Square-1</option>
-                                <option value="444bf">4x4 BLD</option>
-                                <option value="555bf">5x5 BLD</option>
-                            </select>
-                        </div>
-                        <div class="settings-row">
-                            <div class="settings-row-label">
-                                <span class="settings-label">WCA ID</span>
-                                <span class="settings-desc">Link your WCA profile for PR comparisons</span>
-                            </div>
-                            <input type="text" class="settings-input" id="settingsWca" maxlength="10" placeholder="e.g. 2023KLIN02" />
-                        </div>
-                        <div class="settings-row">
-                            <div class="settings-row-label">
-                                <span class="settings-label">Target Time</span>
-                                <span class="settings-desc">Goal time for TFT calculation</span>
-                            </div>
-                            <input type="text" class="settings-input" id="settingsTarget" placeholder="0.00" />
-                        </div>
-                        <div class="settings-row">
-                            <div class="settings-row-label">
-                                <span class="settings-label">Use PR as Target</span>
-                                <span class="settings-desc">Automatically set your PR as the target</span>
-                            </div>
-                            <label class="settings-toggle">
-                                <input type="checkbox" id="settingsUsePr" />
-                                <span class="settings-toggle-slider"></span>
-                            </label>
-                        </div>
-                        <div class="settings-row">
-                            <div class="settings-row-label">
-                                <span class="settings-label">Goal Mode</span>
-                                <span class="settings-desc">Auto-calculate a gradual target toward your long-term goal</span>
-                            </div>
-                            <label class="settings-toggle">
-                                <input type="checkbox" id="settingsGoalMode" />
-                                <span class="settings-toggle-slider"></span>
-                            </label>
-                        </div>
-                        <div id="goalSubSettings" style="display:none">
-                            <div class="settings-row settings-sub-row">
-                                <div class="settings-row-label">
-                                    <span class="settings-label">Long-Term Goal</span>
-                                    <span class="settings-desc">The ultimate time you're working toward</span>
-                                </div>
-                                <input type="text" class="settings-input" id="settingsGoalTime" placeholder="0.00" />
-                            </div>
-                            <div class="settings-row settings-sub-row">
-                                <div class="settings-row-label">
-                                    <span class="settings-label">Auto Target</span>
-                                    <span class="settings-desc">Calculated step toward your goal based on recent performance</span>
-                                </div>
-                                <span class="goal-auto-target-value" id="goalAutoTargetDisplay">–</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="settings-section">
-                        <h3 class="settings-section-title">Stats Display</h3>
-                        <div class="settings-row">
-                            <div class="settings-row-label">
-                                <span class="settings-label">Show Mean</span>
-                                <span class="settings-desc">Display the mean of current solves</span>
-                            </div>
-                            <label class="settings-toggle">
-                                <input type="checkbox" id="settingsShowMean" checked />
-                                <span class="settings-toggle-slider"></span>
-                            </label>
-                        </div>
-                        <div class="settings-row">
-                            <div class="settings-row-label">
-                                <span class="settings-label">Show BPA</span>
-                                <span class="settings-desc">Best Possible Average</span>
-                            </div>
-                            <label class="settings-toggle">
-                                <input type="checkbox" id="settingsShowBpa" checked />
-                                <span class="settings-toggle-slider"></span>
-                            </label>
-                        </div>
-                        <div class="settings-row">
-                            <div class="settings-row-label">
-                                <span class="settings-label">Show WPA</span>
-                                <span class="settings-desc">Worst Possible Average</span>
-                            </div>
-                            <label class="settings-toggle">
-                                <input type="checkbox" id="settingsShowWpa" checked />
-                                <span class="settings-toggle-slider"></span>
-                            </label>
-                        </div>
-                        <div class="settings-row">
-                            <div class="settings-row-label">
-                                <span class="settings-label">Show Most Likely</span>
-                                <span class="settings-desc">Predicted average based on your solve history</span>
-                            </div>
-                            <label class="settings-toggle">
-                                <input type="checkbox" id="settingsShowMla" checked />
-                                <span class="settings-toggle-slider"></span>
-                            </label>
-                        </div>
-                        <div class="settings-row">
-                            <div class="settings-row-label">
-                                <span class="settings-label">Target Nudge Factor</span>
-                                <span class="settings-desc">When Most Likely is within 1σ of target, use this many σ faster as the hypothetical solve</span>
-                            </div>
-                            <input type="number" class="settings-input" id="settingsMlaFactor" min="0.1" max="5" step="0.1" value="1.5" />
-                        </div>
-                        <div class="settings-row">
-                            <div class="settings-row-label">
-                                <span class="settings-label">Show For Target</span>
-                                <span class="settings-desc">Time needed on the last solve to hit your target</span>
-                            </div>
-                            <label class="settings-toggle">
-                                <input type="checkbox" id="settingsShowTft" checked />
-                                <span class="settings-toggle-slider"></span>
-                            </label>
-                        </div>
-                        <div class="settings-row">
-                            <div class="settings-row-label">
-                                <span class="settings-label">Show PR Pills</span>
-                                <span class="settings-desc">PR rank badges on BPA, WPA and Most Likely</span>
-                            </div>
-                            <label class="settings-toggle">
-                                <input type="checkbox" id="settingsShowPrPills" checked />
-                                <span class="settings-toggle-slider"></span>
-                            </label>
-                        </div>
-                        <div class="settings-row">
-                            <div class="settings-row-label">
-                                <span class="settings-label">Show Likelihood Pills</span>
-                                <span class="settings-desc">Probability badges on BPA and WPA</span>
-                            </div>
-                            <label class="settings-toggle">
-                                <input type="checkbox" id="settingsShowProbPills" checked />
-                                <span class="settings-toggle-slider"></span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="settings-section">
-                        <h3 class="settings-section-title">Session</h3>
-                        <div class="settings-row">
-                            <div class="settings-row-label">
-                                <span class="settings-label">Clear All Averages</span>
-                                <span class="settings-desc">Remove all saved averages for the current event</span>
-                            </div>
-                            <button class="settings-btn danger" id="settingsClearAll">Clear</button>
-                        </div>
-                    </div>
-                </div>
-            </div><!-- /page-settings -->
-
-            <!-- Confirm popup -->
-            <div class="edit-modal-backdrop" id="confirmPopup" hidden>
-                <div class="edit-modal">
-                    <h3 id="confirmPopupTitle">Are you sure?</h3>
-                    <p id="confirmPopupMessage" style="margin:0 0 16px;color:#A1A1AA;font-size:14px;"></p>
-                    <div class="edit-modal-actions">
-                        <button class="modal-btn cancel" id="confirmPopupCancel">Cancel</button>
-                        <button class="modal-btn confirm" id="confirmPopupConfirm">Delete</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Edit modal -->
-            <div class="edit-modal-backdrop" id="editModal" hidden>
-                <div class="edit-modal">
-                    <h3>Edit Time</h3>
-                    <input type="text" id="editTimeInput" placeholder="0.00" />
-                    <div class="edit-modal-actions">
-                        <button class="modal-btn cancel" id="editCancel">Cancel</button>
-                        <button class="modal-btn confirm" id="editConfirm">Save</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Progress popup -->
-            <div class="progress-popup-backdrop" id="progressPopup" hidden>
-                <div class="progress-popup">
-                    <h3 id="progressPopupTitle">Current Solves</h3>
-                    <div id="progressPopupContent" class="progress-popup-solves"></div>
-                    <button class="modal-btn cancel" id="progressPopupClose">Close</button>
-                </div>
-            </div>
-
-            <!-- Average detail popup -->
-            <div class="avg-detail-backdrop" id="avgDetailPopup" hidden>
-                <div class="avg-detail-popup">
-                    <div class="avg-detail-header">
-                        <h3 id="avgDetailTitle">Average</h3>
-                        <button class="avg-detail-close" id="avgDetailClose"><i class="fas fa-times"></i></button>
-                    </div>
-                    <div class="avg-detail-summary">
-                        <div class="avg-detail-time" id="avgDetailTime">-</div>
-                        <div class="avg-detail-rank" id="avgDetailRank"></div>
-                    </div>
-                    <div class="avg-detail-solves" id="avgDetailSolves"></div>
-                    <div class="avg-detail-actions">
-                        <button class="modal-btn cancel" id="avgDetailShareBtn"><i class="fas fa-share-alt"></i> Share</button>
-                        <button class="modal-btn cancel" id="avgDetailDeleteBtn"><i class="fas fa-trash-alt"></i> Delete</button>
-                    </div>
-                </div>
-            </div>
-            <!-- Scramble fullscreen popup -->
-            <div class="scramble-fullscreen-backdrop" id="scrambleFullscreen" hidden>
-                <div class="scramble-fullscreen-popup">
-                    <p class="scramble-fullscreen-text" id="scrambleFullscreenText"></p>
-                    <twisty-player
-                        id="bigScrambleViewer"
-                        visualization="2D"
-                        control-panel="none"
-                        background="none"
-                        hint-facelets="none"
-                        puzzle="3x3x3"
-                    ></twisty-player>
-                    <button class="modal-btn cancel" id="scrambleFullscreenClose">Close</button>
-                </div>
-            </div>
-        </main>
-        
-        <footer id="footer"></footer>
-    </div>
-</body>
-
+    </body>
 </html>

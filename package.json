@@ -1,6 +1,6 @@
 {
     "name": "cubingtools",
-    "version": "1.2.20",
+    "version": "27.0.0",
     "main": "backend/server.js",
     "scripts": {
         "start": "./bin/start.sh",

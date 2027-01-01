@@ -866,7 +866,7 @@ async function addFooterTag() {
         const response = await fetch('/api/version');
         const data = await response.json();
         const version = data.version || 'unknown';
-        versionLink.innerHTML = `${window.location.hostname}&nbsp;<span class="footer-tag__num">v${version}</span>`;
+        versionLink.innerHTML = `${window.location.hostname}&nbsp;<span class="footer-tag__num">${version}</span>`;
     } catch {
         versionLink.textContent = window.location.hostname;
     }

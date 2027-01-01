@@ -62,6 +62,9 @@
     const $search = document.getElementById('scoutSearch');
     const $searchClear = document.getElementById('scoutSearchClear');
     const $country = document.getElementById('scoutCountry');
+    const $idForm = document.getElementById('scoutIdForm');
+    const $competitionId = document.getElementById('scoutCompetitionId');
+    const $idButton = document.getElementById('scoutIdButton');
     const $backdrop = document.getElementById('scoutBackdrop');
     const $drawer = document.getElementById('scoutDrawer');
     const $drawerTitle = document.getElementById('scoutDrawerTitle');
@@ -226,7 +229,15 @@
         document.body.style.overflow = 'hidden';
 
         try {
-            const ov = await apiFetch(`/api/competitions/${id}/overview`);
+            const ov = await apiFetch(`/api/competitions/${encodeURIComponent(id)}/overview`);
+            currentComp = { ...currentComp, name: ov.name || currentComp.name, status: ov.status };
+            $drawerTitle.textContent = currentComp.name || id;
+            if (!currentComp.city && !currentComp.start_date && ov.status) {
+                const statusLabel =
+                    { ongoing: 'Live', upcoming: 'Upcoming', past: 'Completed' }[ov.status] ||
+                    ov.status;
+                $drawerMeta.innerHTML = `<span>${esc(statusLabel)} competition</span>`;
+            }
             if (ov.isLive) {
                 $drawerMeta.insertAdjacentHTML(
                     'beforeend',
@@ -238,6 +249,21 @@
             $drawerBody.innerHTML = `<div class="scout-empty">⚠️ Could not load competition details.<br><small>${esc(e.message)}</small></div>`;
         }
     }
+
+    $idForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const id = $competitionId.value.trim();
+        if (!id) return;
+
+        $idButton.disabled = true;
+        $idButton.textContent = 'Opening…';
+        try {
+            await openDrawer(id);
+        } finally {
+            $idButton.disabled = false;
+            $idButton.textContent = 'Open competition';
+        }
+    });
 
     function closeDrawer() {
         $backdrop.classList.remove('open');

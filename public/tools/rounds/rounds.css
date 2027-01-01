@@ -1,5 +1,7 @@
 /* ── Scoped resets ─────────────────────────────────────────── */
-.scout-root *, .scout-root *::before, .scout-root *::after {
+.scout-root *,
+.scout-root *::before,
+.scout-root *::after {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -35,7 +37,7 @@
     transition: all 0.15s ease;
 }
 
-.scout-root button:hover { 
+.scout-root button:hover {
     color: inherit;
 }
 
@@ -57,13 +59,15 @@
     padding: 1.5rem 1.5rem 1.25rem;
     border: 1px solid var(--card-border);
     border-radius: 18px;
-    background: linear-gradient(135deg, rgba(79, 70, 229, 0.12), transparent 42%), var(--secondary-background);
+    background:
+        linear-gradient(135deg, rgba(79, 70, 229, 0.12), transparent 42%),
+        var(--secondary-background);
     box-shadow: var(--shadow-md);
     overflow: hidden;
 }
 
 .scout-header::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: -30% auto auto -10%;
     width: 220px;
@@ -125,6 +129,7 @@
 
 .scout-toolbar {
     display: flex;
+    flex-direction: column;
     gap: 0.75rem;
     padding: 1rem;
     border-radius: 16px;
@@ -138,6 +143,52 @@
     gap: 0.75rem;
     width: 100%;
     flex-wrap: wrap;
+}
+
+.scout-id-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    width: 100%;
+}
+
+.scout-id-label {
+    color: var(--secondary-text);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.scout-id-controls {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.scout-id-input {
+    flex: 1;
+    min-width: 200px;
+}
+
+.scout-id-button {
+    min-height: 48px;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--card-border) !important;
+    border-radius: 14px !important;
+    background: var(--button-background) !important;
+    color: var(--button-color) !important;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.scout-id-button:hover {
+    filter: brightness(1.08);
+}
+
+.scout-id-button:disabled {
+    cursor: wait;
+    opacity: 0.7;
 }
 
 .scout-search-wrap {
@@ -160,7 +211,7 @@
 /* No clue why global.css is overriding this part of the input css */
 /* Should be fine to handle it like this */
 .scout-search-input {
-    width: 100% !important; 
+    width: 100% !important;
     min-height: 48px !important;
     padding: 0.8rem 2.9rem 0.8rem 2.8rem !important;
     margin: 0 !important;
@@ -171,7 +222,10 @@
     font-family: var(--font-main) !important;
     font-size: 0.98rem !important;
     outline: none !important;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease !important;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease !important;
 }
 
 .scout-search-input::placeholder {
@@ -183,7 +237,7 @@
     box-shadow: 0 0 0 3px rgba(63, 167, 214, 0.12);
 }
 
-[data-theme="light"] .scout-search-input:focus {
+[data-theme='light'] .scout-search-input:focus {
     box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12);
 }
 
@@ -239,9 +293,15 @@
     cursor: pointer;
     min-width: 120px;
     padding: 0.65rem 2.2rem 0.65rem 0.8rem;
-    background-image: linear-gradient(45deg, transparent 50%, var(--secondary-text) 50%), linear-gradient(135deg, var(--secondary-text) 50%, transparent 50%);
-    background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 12px) calc(50% - 2px);
-    background-size: 6px 6px, 6px 6px;
+    background-image:
+        linear-gradient(45deg, transparent 50%, var(--secondary-text) 50%),
+        linear-gradient(135deg, var(--secondary-text) 50%, transparent 50%);
+    background-position:
+        calc(100% - 18px) calc(50% - 2px),
+        calc(100% - 12px) calc(50% - 2px);
+    background-size:
+        6px 6px,
+        6px 6px;
     background-repeat: no-repeat;
 }
 
@@ -302,7 +362,11 @@
     flex-shrink: 0;
 }
 
-@keyframes scout-spin { to { transform: rotate(360deg); } }
+@keyframes scout-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
 
 .scout-empty {
     padding: 1.5rem 1rem;
@@ -329,9 +393,12 @@
     text-align: left;
     border: 1px solid var(--card-border);
     border-radius: 16px;
-    background: linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.015), rgba(255, 255, 255, 0.01));
     box-shadow: var(--shadow-sm);
-    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        background 0.2s ease;
 }
 
 .scout-comp-card:hover {
@@ -357,8 +424,13 @@
 }
 
 @keyframes scout-pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.35; }
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.35;
+    }
 }
 
 .scout-comp-info {
@@ -422,7 +494,7 @@
 }
 
 .scout-live-badge::before {
-    content: "";
+    content: '';
     width: 6px;
     height: 6px;
     border-radius: 50%;
@@ -445,7 +517,7 @@
     pointer-events: all;
 }
 
-[data-theme="light"] .scout-backdrop {
+[data-theme='light'] .scout-backdrop {
     background: rgba(0, 0, 0, 0.45);
 }
 
@@ -473,7 +545,7 @@
 .scout-drawer-head {
     padding: 1rem 1.1rem;
     border-bottom: 1px solid var(--card-border);
-    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
     display: flex;
     gap: 0.75rem;
     align-items: flex-start;
@@ -511,7 +583,9 @@
     font-size: 1rem !important;
     line-height: 1 !important;
     flex-shrink: 0;
-    transition: background 0.15s, color 0.15s !important;
+    transition:
+        background 0.15s,
+        color 0.15s !important;
 }
 
 .scout-close-btn:hover {
@@ -526,7 +600,9 @@
     scroll-behavior: smooth;
 }
 
-.scout-drawer-body::-webkit-scrollbar { width: 4px; }
+.scout-drawer-body::-webkit-scrollbar {
+    width: 4px;
+}
 .scout-drawer-body::-webkit-scrollbar-thumb {
     background: var(--scrollbar-thumb);
     border-radius: 2px;
@@ -631,7 +707,7 @@
     overflow: hidden;
 }
 
-[data-theme="light"] .scout-overlay-panel {
+[data-theme='light'] .scout-overlay-panel {
     box-shadow: -12px 0 40px rgba(0, 0, 0, 0.12);
 }
 
@@ -702,7 +778,9 @@
     padding: 1rem;
 }
 
-.scout-overlay-body::-webkit-scrollbar { width: 4px; }
+.scout-overlay-body::-webkit-scrollbar {
+    width: 4px;
+}
 .scout-overlay-body::-webkit-scrollbar-thumb {
     background: var(--scrollbar-thumb);
     border-radius: 2px;
@@ -745,18 +823,28 @@
     animation: scout-settle 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.scout-ranked-row>* {
+.scout-ranked-row > * {
     min-width: 30px;
 }
 
 @keyframes scout-fade-in {
-    from { opacity: 0; transform: translateY(4px); }
-    to   { opacity: 0.55; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 0.55;
+        transform: translateY(0);
+    }
 }
 
 @keyframes scout-settle {
-    from { background: color-mix(in srgb, var(--link-color) 8%, transparent); }
-    to   { background: transparent; }
+    from {
+        background: color-mix(in srgb, var(--link-color) 8%, transparent);
+    }
+    to {
+        background: transparent;
+    }
 }
 
 .scout-unranked-row {
@@ -781,7 +869,7 @@
     overflow-x: auto;
     border: 1px solid var(--card-border);
     border-radius: 14px;
-    background: rgba(255,255,255,0.015);
+    background: rgba(255, 255, 255, 0.015);
 }
 
 .scout-table {
@@ -791,7 +879,7 @@
 }
 
 .scout-table thead tr {
-    background: rgba(255,255,255,0.02);
+    background: rgba(255, 255, 255, 0.02);
     border-bottom: 1px solid var(--card-border);
 }
 
@@ -828,7 +916,9 @@
     white-space: nowrap;
 }
 
-.scout-table th.r { text-align: right; }
+.scout-table th.r {
+    text-align: right;
+}
 
 .scout-table tbody tr {
     border-bottom: 1px solid var(--card-border);
@@ -841,7 +931,7 @@
 }
 
 .scout-table tbody tr:hover {
-    background: rgba(79,70,229,0.03);
+    background: rgba(79, 70, 229, 0.03);
 }
 
 .scout-table tbody tr.scout-unranked {
@@ -859,7 +949,9 @@
     color: var(--main-text);
 }
 
-.scout-table td.r { text-align: right; }
+.scout-table td.r {
+    text-align: right;
+}
 
 .scout-rank {
     display: inline-flex;
@@ -870,7 +962,7 @@
     border-radius: 50%;
     font-size: 0.72rem;
     font-weight: 700;
-    background: rgba(255,255,255,0.04);
+    background: rgba(255, 255, 255, 0.04);
     color: var(--secondary-text);
 }
 
@@ -910,7 +1002,7 @@
 }
 
 .scout-rank.inactive {
-    background: rgba(255,255,255,0.04);
+    background: rgba(255, 255, 255, 0.04);
     color: var(--secondary-text);
     opacity: 0.55;
 }
@@ -933,14 +1025,14 @@
 .scout-prob-bar {
     flex: 1;
     height: 5px;
-    background: rgba(255,255,255,0.05);
+    background: rgba(255, 255, 255, 0.05);
     border-radius: 999px;
     overflow: hidden;
 }
 
 .scout-prob-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--button-background), rgba(63,167,214,0.9));
+    background: linear-gradient(90deg, var(--button-background), rgba(63, 167, 214, 0.9));
     border-radius: 999px;
     transition: width 0.4s ease;
 }
@@ -1003,7 +1095,7 @@
     background: rgba(0, 0, 0, 0.72);
 }
 
-[data-theme="light"] .scout-inspector-bg {
+[data-theme='light'] .scout-inspector-bg {
     background: rgba(0, 0, 0, 0.45);
 }
 
@@ -1021,7 +1113,7 @@
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
 }
 
-[data-theme="light"] .scout-inspector-card {
+[data-theme='light'] .scout-inspector-card {
     box-shadow: var(--shadow-md);
 }
 
@@ -1048,7 +1140,9 @@
     flex-shrink: 0;
 }
 
-.scout-inspector-name-wrap { flex: 1; }
+.scout-inspector-name-wrap {
+    flex: 1;
+}
 
 .scout-inspector-name {
     font-size: 1.2rem;
@@ -1081,7 +1175,9 @@
     gap: 1rem;
 }
 
-.scout-inspector-body::-webkit-scrollbar { width: 4px; }
+.scout-inspector-body::-webkit-scrollbar {
+    width: 4px;
+}
 .scout-inspector-body::-webkit-scrollbar-thumb {
     background: var(--scrollbar-thumb);
     border-radius: 2px;
@@ -1156,7 +1252,7 @@
 
 .scout-rankprob-track {
     height: 7px;
-    background: rgba(255,255,255,0.05);
+    background: rgba(255, 255, 255, 0.05);
     border-radius: 999px;
     overflow: hidden;
 }
@@ -1164,13 +1260,19 @@
 .scout-rankprob-fill {
     height: 100%;
     border-radius: 999px;
-    background: linear-gradient(90deg, var(--button-background), rgba(63,167,214,0.9));
+    background: linear-gradient(90deg, var(--button-background), rgba(63, 167, 214, 0.9));
     transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.scout-rankprob-fill.win    { background: linear-gradient(90deg, var(--success), rgba(46,204,113,0.75)); }
-.scout-rankprob-fill.podium { background: linear-gradient(90deg, var(--warning), rgba(243,156,18,0.75)); }
-.scout-rankprob-fill.top8   { background: linear-gradient(90deg, var(--link-color), rgba(63,167,214,0.8)); }
+.scout-rankprob-fill.win {
+    background: linear-gradient(90deg, var(--success), rgba(46, 204, 113, 0.75));
+}
+.scout-rankprob-fill.podium {
+    background: linear-gradient(90deg, var(--warning), rgba(243, 156, 18, 0.75));
+}
+.scout-rankprob-fill.top8 {
+    background: linear-gradient(90deg, var(--link-color), rgba(63, 167, 214, 0.8));
+}
 
 .scout-rankprob-pct {
     font-size: 0.78rem;
@@ -1197,7 +1299,9 @@
     overflow-y: auto;
 }
 
-.scout-pairwise-list::-webkit-scrollbar { width: 3px; }
+.scout-pairwise-list::-webkit-scrollbar {
+    width: 3px;
+}
 .scout-pairwise-list::-webkit-scrollbar-thumb {
     background: var(--scrollbar-thumb);
     border-radius: 2px;
@@ -1222,7 +1326,7 @@
     gap: 0.5rem;
     align-items: center;
     padding: 0.42rem 0.6rem;
-    background: rgba(255,255,255,0.015);
+    background: rgba(255, 255, 255, 0.015);
     border-radius: 10px;
     font-size: 0.8rem;
 }
@@ -1276,18 +1380,31 @@
     }
 
     .scout-drawer,
-    .scout-overlay-panel { width: 100vw; }
-    .scout-inspector { align-items: flex-end; padding: 0; }
+    .scout-overlay-panel {
+        width: 100vw;
+    }
+    .scout-inspector {
+        align-items: flex-end;
+        padding: 0;
+    }
     .scout-inspector-card {
         border-radius: 18px 18px 0 0;
         max-height: 92vh;
         width: 100%;
     }
-    .scout-pr-grid { grid-template-columns: 1fr 1fr; }
-    .scout-rankprob-row { grid-template-columns: 100px 1fr 44px; }
+    .scout-pr-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    .scout-rankprob-row {
+        grid-template-columns: 100px 1fr 44px;
+    }
 }
 
 @media (max-width: 360px) {
-    .scout-search-row { flex-direction: column; }
-    .scout-country-select { width: 100%; }
+    .scout-search-row {
+        flex-direction: column;
+    }
+    .scout-country-select {
+        width: 100%;
+    }
 }
